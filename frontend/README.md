@@ -95,7 +95,9 @@ npm run build
 构建产物写入 `../src/main/resources/static/`（`emptyOutDir` 会先清空旧文件），
 随后重启 / 打包后端即可，访问 `/` 即为本 SPA。
 
-> 该产物目录已在根 `.gitignore` 中忽略，**不提交仓库**。克隆后或打包前需先执行 `npm run build`。
+> 该产物目录已在根 `.gitignore` 中忽略，**不提交仓库**。
+> 后端 `pom.xml` 已集成 `frontend-maven-plugin`：`mvn package` / `mvn spring-boot:run` 会自动执行
+> `npm install && npm run build`，无需手动构建；加 `-Dfrontend.skip=true` 可跳过。
 
 ## 后端对接的接口
 

@@ -20,6 +20,8 @@
 
 项目默认使用七牛云 OpenAI 兼容接口。设置环境变量后启动：
 
+> 首次构建会自动下载 Node 并构建前端（`frontend-maven-plugin`），需要网络；之后复用 `target/` 下的缓存。
+
 ```powershell
 # PowerShell
 $env:QINIU_API_KEY="你的七牛密钥"
@@ -280,8 +282,9 @@ frontend/                              Vue 3 + Vite 前端工程（源码）
 > 前端采用 vue-router 的 **hash 模式**（`/#/chat`），无需后端为 SPA 配置回退规则，刷新与深链接都能正常工作。
 > 若想改成 history 模式（`/chat`），把 `createWebHashHistory` 换成 `createWebHistory`，并在后端加一条「非 API 路径回退到 index.html」的转发即可。
 
-> 前端为独立工程，源码在 `frontend/`。修改前端后执行 `cd frontend && npm install && npm run build`，
-> 产物会输出到 `src/main/resources/static/`，再重启后端即可。详见 `frontend/README.md`。
+> 前端为独立工程，源码在 `frontend/`。**`mvn package` / `mvn spring-boot:run` 会通过 `frontend-maven-plugin`
+> 自动安装 Node、执行 `npm install` 与 `npm run build`**，产物写入 `src/main/resources/static/` 并打进 jar，无需手动构建。
+> 如需跳过前端构建（例如已手动构建过），加 `-Dfrontend.skip=true`。
 >
 > 注意：`src/main/resources/static/` 是**构建产物，已加入 `.gitignore` 不提交仓库**。
-> 因此克隆仓库后、或执行 `mvn package` 打包前，需先构建前端，否则后端 jar 内不含前端页面（访问 `/` 会 404）。
+> 单独调试前端时仍可 `cd frontend && npm run dev`（详见 `frontend/README.md`）。
