@@ -81,7 +81,7 @@ defineExpose({ focus })
 .chat-composer {
   padding: 14px 18px 22px;
   width: 100%;
-  max-width: 880px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
 }
 

@@ -18,8 +18,7 @@ frontend/
    ├─ main.js              # 创建应用、挂载、引入全局基础样式
    ├─ App.vue              # 根组件：仅渲染 <RouterView/>
    ├─ assets/
-   │  └─ styles/
-   │     └─ base.css       # 全局基础样式（设计令牌 / 重置 / body 布局）
+   │  └─ styles/           # 全局样式分层（tokens/reset/base/utilities + index 入口）
    ├─ api/
    │  ├─ assistant.js      # 后端接口层（SSE 流式对话 / 清空记忆）
    │  └─ assistant.test.js # parseEvent 单测
@@ -49,9 +48,19 @@ frontend/
 
 ## 样式约定
 
-- 全局样式只放在 `assets/styles/base.css`（设计令牌、重置、`body`/`#app` 布局）。
-- 组件样式一律写在各自组件的 `<style scoped>` 中，**禁止**在全局文件里写组件样式。
-- 颜色统一走 `:root` 里的 CSS 变量，改主题只改一处。
+全局样式按「分层」组织在 `assets/styles/`，由 `index.css` 统一聚合（`main.js` 只引入它）：
+
+```
+assets/styles/
+├─ index.css      # 入口：按顺序 @import 下面各层
+├─ tokens.css     # 设计令牌（颜色 / 字体 / 内容宽度）
+├─ reset.css      # 最小重置（box-sizing / 高度 / v-cloak）
+├─ base.css       # 全局基础（body 排版 / #app 布局）
+└─ utilities.css  # 少量全局工具类（如 .sr-only）
+```
+
+- 全局层只放令牌、重置、基础排版、工具类；**组件样式一律写在各自组件的 `<style scoped>`**。
+- 颜色 / 字体 / 内容宽度统一走 `tokens.css` 的 CSS 变量，改主题只改一处。
 - 组件根元素使用语义类名（如 `.chat-header`），避免裸元素选择器（`header`/`main`）造成隐式全局耦合。
 
 ## 开发

@@ -60,7 +60,7 @@ const features = [
   flex: 1;
   overflow-y: auto;
   width: 100%;
-  max-width: 880px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
   padding: 40px 18px;
 }

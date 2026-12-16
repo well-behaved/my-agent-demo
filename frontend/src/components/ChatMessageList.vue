@@ -66,7 +66,7 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
 .chat-messages {
   flex: 1;
   width: 100%;
-  max-width: 880px;
+  max-width: var(--content-max-width);
   margin: 0 auto;
   padding: 26px 18px 0;
   display: flex;
