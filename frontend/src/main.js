@@ -12,7 +12,7 @@
 import { createApp } from 'vue'
 import App from './App.vue'
 import router from './router'
-import './assets/styles.css'
+import './assets/styles/base.css'
 
 // createApp(App) 创建应用实例；
 // .use(router) 注册路由插件（让 <RouterView/> / <RouterLink> 可用）；

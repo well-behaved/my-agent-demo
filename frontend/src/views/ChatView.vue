@@ -23,15 +23,15 @@ import ChatComposer from '../components/ChatComposer.vue'
 // 从组合式函数里取出所有状态和方法。
 // 这些 ref 在模板中会自动解包（不用写 .value）。
 const {
-  messages,          // 消息列表（ref 数组）
-  input,             // 输入框内容（ref 字符串）
-  sending,           // 是否正在发送/接收（ref 布尔）
-  useRag,            // 是否开启 RAG（ref 布尔）
-  conversationId,    // 会话 ID（ref 字符串）
-  send,              // 发送消息
-  stop,              // 停止生成
-  clearChat,         // 清空会话
-  toggleRag,         // 切换 RAG 开关
+  messages, // 消息列表（ref 数组）
+  input, // 输入框内容（ref 字符串）
+  sending, // 是否正在发送/接收（ref 布尔）
+  useRag, // 是否开启 RAG（ref 布尔）
+  conversationId, // 会话 ID（ref 字符串）
+  send, // 发送消息
+  stop, // 停止生成
+  clearChat, // 清空会话
+  toggleRag, // 切换 RAG 开关
   onConversationChange // 会话 ID 变更后的处理（清空消息）
 } = useChat()
 
@@ -75,12 +75,16 @@ watch(sending, (now, prev) => {
     <ChatMessageList :messages="messages" @apply-tip="applyTip" />
 
     <!-- 底部输入区：v-model 双向绑定 input，sending 控制按钮显示「发送/停止」 -->
-    <ChatComposer
-      ref="composerRef"
-      v-model="input"
-      :sending="sending"
-      @send="send"
-      @stop="stop"
-    />
+    <ChatComposer ref="composerRef" v-model="input" :sending="sending" @send="send" @stop="stop" />
   </section>
 </template>
+
+<style scoped>
+/* 聊天页容器：纵向铺满，内部 header/main/footer 各自布局 */
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+</style>

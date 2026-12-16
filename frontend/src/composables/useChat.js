@@ -16,10 +16,10 @@ let seq = 0
 
 export function useChat() {
   // ---- 响应式状态 -----------------------------------------------------------
-  const messages = ref([])          // 消息列表：[{ id, role, content, streaming }]
-  const input = ref('')             // 输入框内容
-  const sending = ref(false)        // 是否正在发送/接收（控制按钮「发送/停止」）
-  const useRag = ref(false)         // 是否开启 RAG（把知识库检索结果拼进上下文）
+  const messages = ref([]) // 消息列表：[{ id, role, content, streaming }]
+  const input = ref('') // 输入框内容
+  const sending = ref(false) // 是否正在发送/接收（控制按钮「发送/停止」）
+  const useRag = ref(false) // 是否开启 RAG（把知识库检索结果拼进上下文）
   const conversationId = ref('default') // 会话 ID，用于隔离多轮记忆
 
   // 当前请求的取消控制器（非响应式，普通变量即可）。
@@ -79,7 +79,7 @@ export function useChat() {
     input.value = ''
 
     const bot = addMessage('bot', '')
-    bot.streaming = true   // 显示闪烁光标
+    bot.streaming = true // 显示闪烁光标
     sending.value = true
     controller = new AbortController()
 
@@ -132,13 +132,13 @@ export function useChat() {
     const cid = conversationId.value.trim() || 'default'
     try {
       await clearConversation(cid)
-    } catch (e) {
+    } catch {
       /* 忽略清空失败，本地照常清空 */
     }
     messages.value = []
   }
 
-  // 把状态和方法暴露给调用方（App.vue 解构使用）。
+  // 把状态和方法暴露给调用方（ChatView.vue 解构使用）。
   return {
     messages,
     input,

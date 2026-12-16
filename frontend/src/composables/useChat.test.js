@@ -1,0 +1,85 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { streamAssistant, clearConversation } from '../api/assistant'
+import { useChat } from './useChat'
+
+// 把接口层整体 mock 掉，测试只关注 useChat 的状态机与流程。
+vi.mock('../api/assistant', () => ({
+  streamAssistant: vi.fn(),
+  clearConversation: vi.fn()
+}))
+
+describe('useChat', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it('空输入不发送', async () => {
+    const chat = useChat()
+    chat.input.value = '   '
+    await chat.send()
+    expect(chat.messages.value).toHaveLength(0)
+    expect(streamAssistant).not.toHaveBeenCalled()
+  })
+
+  it('发送后追加用户与机器人消息，并流式拼接内容', async () => {
+    streamAssistant.mockImplementation(async (payload, { onData }) => {
+      onData('你好')
+      onData('，世界')
+    })
+    const chat = useChat()
+    chat.input.value = 'hi'
+    await chat.send()
+
+    expect(chat.messages.value).toHaveLength(2)
+    expect(chat.messages.value[0]).toMatchObject({ role: 'user', content: 'hi' })
+    expect(chat.messages.value[1].role).toBe('bot')
+    expect(chat.messages.value[1].content).toBe('你好，世界')
+    expect(chat.messages.value[1].streaming).toBe(false)
+    expect(chat.sending.value).toBe(false)
+    expect(chat.input.value).toBe('')
+  })
+
+  it('中止时保留内容并标注已停止', async () => {
+    streamAssistant.mockImplementation(async () => {
+      const err = new Error('aborted')
+      err.name = 'AbortError'
+      throw err
+    })
+    const chat = useChat()
+    chat.input.value = 'hi'
+    await chat.send()
+
+    expect(chat.messages.value[1].content).toContain('[已停止生成]')
+    expect(chat.sending.value).toBe(false)
+  })
+
+  it('请求失败时给出可读错误提示', async () => {
+    streamAssistant.mockRejectedValue(new Error('HTTP 500'))
+    const chat = useChat()
+    chat.input.value = 'hi'
+    await chat.send()
+
+    expect(chat.messages.value[1].content).toContain('请求失败')
+    expect(chat.sending.value).toBe(false)
+  })
+
+  it('clearChat 清空消息并调用后端', async () => {
+    clearConversation.mockResolvedValue()
+    const chat = useChat()
+    chat.messages.value.push({ id: 1, role: 'user', content: 'x', streaming: false })
+    await chat.clearChat()
+
+    expect(chat.messages.value).toHaveLength(0)
+    expect(clearConversation).toHaveBeenCalled()
+  })
+
+  it('会话 ID 为空时归一化为 default 并清空消息', () => {
+    const chat = useChat()
+    chat.messages.value.push({ id: 1, role: 'user', content: 'x', streaming: false })
+    chat.conversationId.value = '   '
+    chat.onConversationChange()
+
+    expect(chat.conversationId.value).toBe('default')
+    expect(chat.messages.value).toHaveLength(0)
+  })
+})

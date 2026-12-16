@@ -16,9 +16,7 @@ import { RouterLink, RouterView } from 'vue-router'
   <div class="layout">
     <!-- 顶部导航：品牌 + 站内链接 + API 文档（新标签打开 Swagger UI） -->
     <nav class="topnav">
-      <RouterLink to="/" class="brand">
-        <span class="dot"></span>Spring AI Demo
-      </RouterLink>
+      <RouterLink to="/" class="brand"> <span class="dot"></span>Spring AI Demo </RouterLink>
 
       <div class="navlinks">
         <!-- router-link-exact-active 会在精确匹配时高亮当前项（见样式） -->
@@ -33,3 +31,77 @@ import { RouterLink, RouterView } from 'vue-router'
     <RouterView />
   </div>
 </template>
+
+<style scoped>
+/* 布局根容器：纵向铺满，min-height:0 让内部滚动生效 */
+.layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 顶部导航栏：吸顶，品牌 + 站内链接 + API 文档 */
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 17, 23, 0.75);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  flex-wrap: wrap;
+}
+
+/* 品牌：绿色小圆点 + 名称 */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.brand .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+/* 导航链接组：靠右 */
+.navlinks {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.navlinks a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+
+.navlinks a:hover {
+  color: var(--text);
+}
+
+/* 当前路由高亮（vue-router 自动加的精确匹配类） */
+.navlinks a.router-link-exact-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+</style>

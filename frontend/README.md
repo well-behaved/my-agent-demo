@@ -9,16 +9,30 @@
 frontend/
 ├─ index.html              # Vite 入口（#app 挂载点）
 ├─ vite.config.js          # 构建输出到 ../src/main/resources/static
+├─ vitest.config.js        # 单元测试配置
+├─ eslint.config.js        # ESLint（flat config）
+├─ .prettierrc.json        # Prettier 格式化规则
+├─ .editorconfig           # 编辑器统一缩进/换行
 ├─ package.json
 └─ src/
-   ├─ main.js              # 创建应用、挂载、引入全局样式
-   ├─ App.vue              # 根组件：组织布局 + 事件接线
+   ├─ main.js              # 创建应用、挂载、引入全局基础样式
+   ├─ App.vue              # 根组件：仅渲染 <RouterView/>
    ├─ assets/
-   │  └─ styles.css        # 全局主题与布局样式
+   │  └─ styles/
+   │     └─ base.css       # 全局基础样式（设计令牌 / 重置 / body 布局）
    ├─ api/
-   │  └─ assistant.js      # 后端接口层（SSE 流式对话 / 清空记忆）
+   │  ├─ assistant.js      # 后端接口层（SSE 流式对话 / 清空记忆）
+   │  └─ assistant.test.js # parseEvent 单测
    ├─ composables/
-   │  └─ useChat.js        # 聊天状态与业务逻辑（与 DOM 解耦）
+   │  ├─ useChat.js        # 聊天状态与业务逻辑（与 DOM 解耦）
+   │  └─ useChat.test.js   # 聊天状态机单测
+   ├─ router/
+   │  └─ index.js          # 路由表（hash 模式）
+   ├─ layouts/
+   │  └─ DefaultLayout.vue # 共享布局：顶部导航 + <RouterView/>
+   ├─ views/
+   │  ├─ HomeView.vue      # 首页
+   │  └─ ChatView.vue      # 综合助手页（接线逻辑层与组件层）
    └─ components/
       ├─ ChatHeader.vue    # 顶部：会话 ID / RAG 开关 / 清空
       ├─ ChatMessageList.vue # 消息列表 + 空状态推荐问题 + 自动滚动
@@ -30,7 +44,15 @@ frontend/
 - **api/**：只负责 HTTP/SSE 通信，返回纯数据，不含 UI 状态。
 - **composables/**：封装可复用业务逻辑（`useChat` 管理消息、发送、停止、清空）。
 - **components/**：纯展示 + 交互，通过 props / emits 与逻辑层通信，不直接发请求。
-- **App.vue**：唯一负责把逻辑层与组件层接线的地方。
+- **views/**：页面级组件，负责把逻辑层与组件层接线（如 `ChatView`）。
+- **layouts/**：跨页面共享的外壳（导航 + 内容区）。
+
+## 样式约定
+
+- 全局样式只放在 `assets/styles/base.css`（设计令牌、重置、`body`/`#app` 布局）。
+- 组件样式一律写在各自组件的 `<style scoped>` 中，**禁止**在全局文件里写组件样式。
+- 颜色统一走 `:root` 里的 CSS 变量，改主题只改一处。
+- 组件根元素使用语义类名（如 `.chat-header`），避免裸元素选择器（`header`/`main`）造成隐式全局耦合。
 
 ## 开发
 
@@ -41,6 +63,19 @@ npm run dev
 
 开发服务器默认 `http://localhost:5173`，已配置 `/api` 代理到
 `http://localhost:8080`（先启动后端）。
+
+## 质量保障
+
+```bash
+npm run lint         # ESLint 检查（--max-warnings 0，CI 可用）
+npm run lint:fix     # 自动修复
+npm run format       # Prettier 格式化
+npm run format:check # 仅检查格式（CI 可用）
+npm run test         # Vitest 单元测试（run 模式）
+npm run test:watch   # 监听模式
+```
+
+建议在提交前 / CI 中依次执行 `format:check` → `lint` → `test` → `build`。
 
 ## 构建
 
@@ -53,9 +88,9 @@ npm run build
 
 ## 后端对接的接口
 
-| 用途 | 方法 | 路径 |
-| --- | --- | --- |
-| 综合助手流式对话（SSE） | POST | `/api/assistant/stream` |
-| 清空会话记忆 | DELETE | `/api/memory/{conversationId}` |
+| 用途                    | 方法   | 路径                           |
+| ----------------------- | ------ | ------------------------------ |
+| 综合助手流式对话（SSE） | POST   | `/api/assistant/stream`        |
+| 清空会话记忆            | DELETE | `/api/memory/{conversationId}` |
 
 接口清单 JSON 见 `/api/endpoints`。

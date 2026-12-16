@@ -25,12 +25,12 @@ const MEMORY_URL = '/api/memory'
  * @param {string} raw 一个完整事件块的原始文本（不含结尾的 \n\n）
  * @returns {string} 拼接后的文本
  */
-function parseEvent(raw) {
+export function parseEvent(raw) {
   return raw
-    .split('\n')                              // 按行拆开
+    .split('\n') // 按行拆开
     .filter((line) => line.startsWith('data:')) // 只保留 data: 行
     .map((line) => line.slice(5).replace(/^ /, '')) // 去掉前缀 "data:" 和其后可选的一个空格
-    .join('\n')                               // 多行 data 用换行拼回
+    .join('\n') // 多行 data 用换行拼回
 }
 
 /**
@@ -50,7 +50,7 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
   const resp = await fetch(STREAM_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal,                          // 传入 AbortSignal，支持中途取消
+    signal, // 传入 AbortSignal，支持中途取消
     body: JSON.stringify(payload)
   })
 
@@ -62,7 +62,7 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
   // 用流式读取器逐块读取响应体。
   const reader = resp.body.getReader()
   const decoder = new TextDecoder('utf-8') // 把二进制块解码成字符串
-  let buffer = ''                          // 缓冲区：可能一个块只收到半个事件
+  let buffer = '' // 缓冲区：可能一个块只收到半个事件
 
   while (true) {
     const { value, done } = await reader.read()
@@ -75,8 +75,8 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
     let idx
     while ((idx = buffer.indexOf('\n\n')) >= 0) {
       const text = parseEvent(buffer.slice(0, idx))
-      if (text) onData?.(text)          // 有内容才回调
-      buffer = buffer.slice(idx + 2)    // 移除已处理的事件块
+      if (text) onData?.(text) // 有内容才回调
+      buffer = buffer.slice(idx + 2) // 移除已处理的事件块
     }
   }
 
@@ -92,7 +92,13 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
  * 注意：即使这里失败，调用方通常也会照常清空本地界面（见 useChat.clearChat）。
  *
  * @param {string} conversationId 会话 ID
+ * @param {{timeout?:number}} [options] timeout：请求超时毫秒数（默认 10s），避免后端无响应时一直挂起
  */
-export async function clearConversation(conversationId) {
-  await fetch(`${MEMORY_URL}/${encodeURIComponent(conversationId)}`, { method: 'DELETE' })
+export async function clearConversation(conversationId, { timeout = 10000 } = {}) {
+  // AbortSignal.timeout 在现代浏览器 / Node 18+ 均可用；不支持时退化为无超时。
+  const signal =
+    typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+      ? AbortSignal.timeout(timeout)
+      : undefined
+  await fetch(`${MEMORY_URL}/${encodeURIComponent(conversationId)}`, { method: 'DELETE', signal })
 }

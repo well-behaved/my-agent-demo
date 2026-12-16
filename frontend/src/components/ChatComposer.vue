@@ -50,7 +50,7 @@ defineExpose({ focus })
 </script>
 
 <template>
-  <footer>
+  <footer class="chat-composer">
     <div class="inputbar">
       <!-- Enter 发送（.exact 表示不带 Shift 等修饰键），Shift+Enter 走默认换行 -->
       <textarea
@@ -67,8 +67,76 @@ defineExpose({ focus })
         class="send"
         :class="{ stop: sending }"
         @click="sending ? emit('stop') : emit('send')"
-      >{{ sending ? '停止' : '发送' }}</button>
+      >
+        {{ sending ? '停止' : '发送' }}
+      </button>
     </div>
-    <div class="hint">Vue 3 + SSE 流式 · 记忆按会话 ID 隔离 · 模型能力不足时工具/RAG 可能不可用</div>
+    <div class="hint">
+      Vue 3 + SSE 流式 · 记忆按会话 ID 隔离 · 模型能力不足时工具/RAG 可能不可用
+    </div>
   </footer>
 </template>
+
+<style scoped>
+.chat-composer {
+  padding: 14px 18px 22px;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* 输入条：输入框 + 发送按钮 */
+.inputbar {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.inputbar textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  max-height: 160px;
+  min-height: 24px;
+  padding: 6px 8px;
+}
+
+.inputbar textarea::placeholder {
+  color: #6b7385;
+}
+
+/* 发送按钮（渐变）；发送中切换为 .stop 红色 */
+.send {
+  background: linear-gradient(135deg, #4b7bff, #7c5cff);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.send.stop {
+  background: linear-gradient(135deg, #9a3b5a, #c2557a);
+}
+
+/* 底部提示文字 */
+.hint {
+  color: #6b7385;
+  font-size: 11.5px;
+  text-align: center;
+  margin-top: 8px;
+}
+</style>

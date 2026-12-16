@@ -53,3 +53,73 @@ const features = [
     </div>
   </section>
 </template>
+
+<style scoped>
+/* 首页容器：可滚动，居中限宽 */
+.home-view {
+  flex: 1;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 18px;
+}
+
+/* 首页顶部简介 */
+.hero {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.hero h1 {
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+/* 功能入口卡片网格：自适应列数 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
+}
+
+.card:hover {
+  border-color: var(--accent-strong);
+  transform: translateY(-2px);
+}
+
+.card-icon {
+  font-size: 24px;
+}
+
+.card h3 {
+  margin: 10px 0 6px;
+  font-size: 15px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+</style>
