@@ -257,7 +257,7 @@ src/main/java/com/xue/demo
 └── SpringAiDemoApplication.java
 
 src/main/resources
-├── static/                            前端构建产物（由 frontend/ 通过 npm run build 生成）
+├── static/                            前端构建产物（由 frontend/ 通过 npm run build 生成，已 gitignore，不提交）
 │   ├── index.html                     SPA 首页（访问 / 即加载）
 │   └── assets/                        JS / CSS 打包产物
 ├── prompts/                           Prompt 模板
@@ -282,3 +282,6 @@ frontend/                              Vue 3 + Vite 前端工程（源码）
 
 > 前端为独立工程，源码在 `frontend/`。修改前端后执行 `cd frontend && npm install && npm run build`，
 > 产物会输出到 `src/main/resources/static/`，再重启后端即可。详见 `frontend/README.md`。
+>
+> 注意：`src/main/resources/static/` 是**构建产物，已加入 `.gitignore` 不提交仓库**。
+> 因此克隆仓库后、或执行 `mvn package` 打包前，需先构建前端，否则后端 jar 内不含前端页面（访问 `/` 会 404）。

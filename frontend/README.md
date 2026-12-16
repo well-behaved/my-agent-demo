@@ -95,6 +95,8 @@ npm run build
 构建产物写入 `../src/main/resources/static/`（`emptyOutDir` 会先清空旧文件），
 随后重启 / 打包后端即可，访问 `/` 即为本 SPA。
 
+> 该产物目录已在根 `.gitignore` 中忽略，**不提交仓库**。克隆后或打包前需先执行 `npm run build`。
+
 ## 后端对接的接口
 
 | 用途                    | 方法   | 路径                           |

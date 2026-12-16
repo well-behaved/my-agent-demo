@@ -19,6 +19,8 @@ target/
 node_modules/
 frontend/node_modules/
 frontend/dist/
+# 前端构建产物（由 frontend 执行 npm run build 生成，不提交仓库）
+src/main/resources/static/
 
 # ===== 运行时数据 =====
 data/vector-store.json
