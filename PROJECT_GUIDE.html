@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spring AI 示例项目 · 概览与流程说明</title>
+<style>
+:root{
+  --bg:#0f1117; --panel:#171a23; --panel2:#1e222e; --line:#2a2f3d;
+  --text:#e6e9ef; --muted:#9aa3b2; --accent:#5b8cff; --accent2:#7c5cff;
+  --green:#3ecf8e; --amber:#f2b544; --pink:#ff6b9d; --cyan:#38c7d6;
+  --radius:14px; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:linear-gradient(180deg,#0d0f15,#0f1117 240px);
+  color:var(--text); font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.7; font-size:15px;
+}
+a{color:var(--accent); text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{display:flex; max-width:1400px; margin:0 auto; gap:0}
+
+/* 侧边导航 */
+nav.toc{
+  position:sticky; top:0; align-self:flex-start; width:260px; height:100vh;
+  overflow-y:auto; padding:26px 18px; border-right:1px solid var(--line);
+  background:rgba(15,17,23,.6); backdrop-filter:blur(6px);
+}
+nav.toc h1{font-size:15px; margin:0 0 4px; letter-spacing:.5px}
+nav.toc .sub{color:var(--muted); font-size:12px; margin-bottom:18px}
+nav.toc a{display:block; color:var(--muted); padding:6px 10px; border-radius:8px; font-size:13.5px; border-left:2px solid transparent}
+nav.toc a:hover{background:var(--panel2); color:var(--text); text-decoration:none}
+nav.toc a.grp{margin-top:12px; color:var(--accent2); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.6px; padding-left:10px}
+
+main{flex:1; min-width:0; padding:40px 48px 120px}
+section{margin-bottom:56px; scroll-margin-top:20px}
+.flow[id]{scroll-margin-top:24px}
+h2{font-size:26px; margin:0 0 6px; display:flex; align-items:center; gap:10px}
+h2 .num{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#fff; font-size:14px; width:32px; height:32px;
+  display:inline-flex; align-items:center; justify-content:center; border-radius:9px; flex:none}
+.lead{color:var(--muted); margin:0 0 22px; font-size:14px}
+h3{font-size:18px; margin:28px 0 10px}
+p{margin:10px 0}
+code{background:#222633; color:#a7c7ff; padding:2px 6px; border-radius:5px; font-size:13px; font-family:"SF Mono",Consolas,Monaco,monospace}
+
+/* 卡片网格 */
+.grid{display:grid; gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; box-shadow:var(--shadow)}
+.card h4{margin:0 0 8px; font-size:15px; display:flex; align-items:center; gap:8px}
+.card p{margin:0; color:var(--muted); font-size:13.5px}
+.tag{display:inline-block; font-size:11px; padding:2px 8px; border-radius:20px; background:#22283a; color:#9db4ff; border:1px solid #2e3650; margin-left:auto}
+
+/* 概览顶部横幅 */
+.hero{background:radial-gradient(1200px 400px at 10% -20%,rgba(91,140,255,.18),transparent 60%),
+  radial-gradient(1000px 400px at 90% -30%,rgba(124,92,255,.18),transparent 60%),
+  var(--panel); border:1px solid var(--line); border-radius:18px; padding:32px 34px; box-shadow:var(--shadow)}
+.hero h2{font-size:30px}
+.hero .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+.chip{background:#1b2030; border:1px solid #2b3350; color:#b9c6e6; padding:5px 12px; border-radius:20px; font-size:12.5px}
+
+/* 表格 */
+.tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow)}
+table{width:100%; border-collapse:separate; border-spacing:0; background:var(--panel); font-size:13.5px; min-width:520px}
+th,td{padding:10px 14px; text-align:left; border-bottom:1px solid var(--line)}
+th{background:var(--panel2); color:#cfd6e6; font-weight:600; font-size:12.5px; letter-spacing:.3px; white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(91,140,255,.05)}
+td code{font-size:12.5px; white-space:nowrap}
+.method{font-weight:700; font-family:Consolas,monospace}
+.GET{color:var(--green)} .POST{color:var(--accent)} .DELETE{color:var(--pink)} .PUT{color:var(--amber)}
+
+/* 流程图 */
+.flow{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); overflow-x:auto}
+.flow + .flow{margin-top:18px}
+.flowtitle{font-weight:700; margin:0 0 16px; font-size:15px; color:#cdd6ea; display:flex; align-items:center; gap:8px}
+.flowtitle::before{content:""; width:8px; height:8px; border-radius:50%; background:var(--accent); box-shadow:0 0 10px var(--accent)}
+.row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0}
+.node{
+  background:var(--panel2); border:1px solid #303747; border-radius:10px; padding:9px 14px;
+  font-size:13px; text-align:center; min-width:90px; position:relative;
+}
+.node .t{font-weight:600; display:block}
+.node .d{color:var(--muted); font-size:11.5px; display:block; margin-top:2px}
+.node.entry{border-color:#3a5bd0; background:linear-gradient(180deg,#1c2540,#1a2033)}
+.node.model{border-color:#3a6b52; background:linear-gradient(180deg,#16281f,#141d18)}
+.node.tool{border-color:#7a5a1f; background:linear-gradient(180deg,#2a2312,#1f1a0f)}
+.node.store{border-color:#2d5560; background:linear-gradient(180deg,#13242a,#101a1e)}
+.node.out{border-color:#5a3a6b; background:linear-gradient(180deg,#231631,#1a1122)}
+.arrow{color:var(--muted); font-size:18px; flex:none; line-height:1}
+.arrow.v{transform:rotate(90deg)}
+.row.nowrap{flex-wrap:nowrap; overflow-x:auto; padding-bottom:8px; scrollbar-width:thin}
+.row.nowrap .node{flex:none}
+.phase{margin:14px 0 4px; color:var(--muted); font-size:12px; letter-spacing:.5px}
+.phase:first-of-type{margin-top:0}
+.note{color:var(--muted); font-size:12.5px; margin-top:12px; padding-left:14px; border-left:2px solid var(--line)}
+.loop{display:flex; align-items:center; gap:8px; flex-wrap:wrap; border:1px dashed #4a5165; border-radius:10px; padding:10px 12px; color:var(--muted); font-size:12.5px; background:rgba(255,255,255,.015)}
+
+/* 目录树：用 pre 保留换行/缩进，避免整棵树被折叠成一行 */
+.tree{
+  margin:0; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:20px 24px; box-shadow:var(--shadow); overflow-x:auto;
+  font-family:"SF Mono",Consolas,"Cascadia Mono",Monaco,monospace;
+  font-size:13px; line-height:1.85; white-space:pre; tab-size:4;
+  -webkit-font-smoothing:antialiased;
+}
+.tree .dir{color:#8fb3ff; font-weight:600}
+.tree .file{color:#c4cad8}
+.tree .cm{color:var(--muted)}
+@media (max-width:640px){
+  .tree{font-size:11.5px; padding:16px}
+}
+
+.pill{font-size:11px; padding:1px 7px; border-radius:5px; margin-right:6px}
+.pill.crit{background:rgba(242,181,68,.15); color:var(--amber); border:1px solid rgba(242,181,68,.3)}
+
+/* 路线图 */
+.road{margin-top:10px}
+.road + .road{margin-top:28px}
+.roadhead{display:flex; align-items:center; gap:10px; margin:0 0 12px; font-size:15px; font-weight:600}
+.prio{font-size:11px; font-weight:700; padding:2px 9px; border-radius:6px; letter-spacing:.6px; flex:none}
+.prio.p0{background:rgba(255,107,157,.13); color:var(--pink); border:1px solid rgba(255,107,157,.35)}
+.prio.p1{background:rgba(242,181,68,.13); color:var(--amber); border:1px solid rgba(242,181,68,.35)}
+.prio.p2{background:rgba(56,199,214,.11); color:var(--cyan); border:1px solid rgba(56,199,214,.3)}
+.road .card h4{font-size:14.5px; margin-bottom:6px}
+.road .card p{font-size:13px}
+.meta{display:flex; flex-wrap:wrap; gap:6px; margin-top:11px}
+.meta span{font-size:11px; padding:2px 8px; border-radius:5px; background:#1b2030; border:1px solid #2b3350; color:#9aa8c7}
+.meta span.ok{color:var(--green); border-color:rgba(62,207,142,.3); background:rgba(62,207,142,.08)}
+.meta span.new{color:#c4b5fd; border-color:rgba(124,92,255,.35); background:rgba(124,92,255,.1)}
+.order{display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px}
+.order .step{background:var(--panel2); border:1px solid #303747; border-radius:20px; padding:5px 14px; font-size:12.5px}
+.order .step b{color:var(--accent)}
+
+@media (max-width:980px){
+  nav.toc{display:none}
+  main{padding:24px 18px 80px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav class="toc">
+  <h1>🚀 Spring AI Demo</h1>
+  <div class="sub">项目概览 · 流程说明</div>
+
+  <a href="#overview" class="grp">概览</a>
+  <a href="#overview">项目是什么</a>
+  <a href="#stack">技术栈 & 目录</a>
+
+  <a href="#arch" class="grp">全局架构</a>
+  <a href="#arch">请求总链路</a>
+  <a href="#advisor">Advisor 机制</a>
+
+  <a href="#examples" class="grp">各示例流程</a>
+  <a href="#ex-chat">1 · 基础对话</a>
+  <a href="#ex-stream">2 · 流式输出</a>
+  <a href="#ex-role">3 · 角色设定</a>
+  <a href="#ex-template">4 · Prompt 模板</a>
+  <a href="#ex-structured">5 · 结构化输出</a>
+  <a href="#ex-tools">6 · 工具调用</a>
+  <a href="#ex-memory">7 · 多轮记忆</a>
+  <a href="#ex-rag">8 · RAG 检索问答</a>
+  <a href="#ex-embed">9 · Embedding</a>
+  <a href="#ex-vision">10 · 多模态</a>
+  <a href="#ex-mcp">11 · MCP Server</a>
+  <a href="#ex-options">12 · ChatOptions 参数</a>
+  <a href="#ex-modular">13 · 模块化 RAG</a>
+  <a href="#ex-mcp-client">14 · MCP Client</a>
+  <a href="#ex-assistant">15 · 综合助手 + Vue 3</a>
+
+  <a href="#ops" class="grp">运维</a>
+  <a href="#ops">运行 & 配置</a>
+  <a href="#limits">能力降级与限制</a>
+  <a href="#roadmap">后续路线图</a>
+</nav>
+
+<main>
+
+<!-- ========== 概览 ========== -->
+<section id="overview">
+  <div class="hero">
+    <h2>Spring AI 全功能示例项目</h2>
+    <p class="lead" style="margin-top:8px">
+      基于 <b>Spring Boot 3.5 + Spring AI 1.1（JDK 17）</b> 的单体演示项目，用一个 <code>ChatClient</code> 串联起
+      LLM 应用开发的全部核心场景：对话、流式、模板、结构化输出、工具调用、记忆、RAG、Embedding、多模态与 MCP。
+      所有能力都通过 REST 接口暴露，并配有 Vue 3 聊天前端和启动时自动演示的 <code>AiExamplesRunner</code>。
+    </p>
+    <div class="chips">
+      <span class="chip">🗣️ 基础对话 / SSE</span>
+      <span class="chip">🎛️ ChatOptions 参数</span>
+      <span class="chip">🎭 角色设定</span>
+      <span class="chip">📝 Prompt 模板</span>
+      <span class="chip">🧩 结构化输出 POJO</span>
+      <span class="chip">🔧 Function Calling</span>
+      <span class="chip">🧠 多轮记忆</span>
+      <span class="chip">📚 RAG 检索增强</span>
+      <span class="chip">🧱 模块化 RAG</span>
+      <span class="chip">💾 向量库持久化</span>
+      <span class="chip">🔢 Embedding</span>
+      <span class="chip">👁️ 多模态图片</span>
+      <span class="chip">🔌 MCP Server</span>
+      <span class="chip">🧲 MCP Client</span>
+      <span class="chip">🖥️ Vue 3 聊天前端</span>
+      <span class="chip">📊 自定义 Advisor</span>
+    </div>
+  </div>
+</section>
+
+<section id="stack">
+  <h2><span class="num">§</span>技术栈与目录结构</h2>
+  <p class="lead">统一的 OpenAI 兼容协议（七牛云 / DeepSeek / 官方 OpenAI 共用一个 starter），其余能力按需引入。</p>
+  <div class="grid g2">
+    <div class="card">
+      <h4>🧰 核心依赖 <span class="tag">pom.xml</span></h4>
+      <p><code>spring-ai-starter-model-openai</code> 兼容协议接入<br>
+      <code>spring-ai-starter-model-chat-memory</code> 聊天记忆<br>
+      <code>spring-ai-advisors-vector-store</code> + <code>spring-ai-rag</code> RAG/向量检索<br>
+      <code>spring-ai-markdown-document-reader</code> Markdown 解析（已接入 RagService）<br>
+      <code>spring-ai-starter-mcp-server-webmvc</code> MCP Server（Client 直接用 MCP SDK）</p>
+    </div>
+    <div class="card">
+      <h4>🔑 设计要点</h4>
+      <p>① 全项目共用一个 <code>ChatClient</code>（默认系统提示词 + 日志 Advisor）<br>
+      ② 供应商通过 <code>profile</code> 或环境变量切换，代码零改动<br>
+      ③ 免费模型缺能力时优雅降级，示例永远跑得通<br>
+      ④ 所有自定义配置收敛在 <code>demo.*</code> 前缀下<br>
+      ⑤ 前端 Vue 3 运行时本地化（<code>static/vendor</code>），离线可用且无需 npm 构建</p>
+    </div>
+  </div>
+
+  <h3>目录结构</h3>
+  <pre class="tree"><span class="dir">src/main/java/com/xue/demo</span>
+├─ <span class="file">SpringAiDemoApplication.java</span>      <span class="cm">// 启动入口</span>
+├─ <span class="dir">config/</span>                           <span class="cm">// 全局装配</span>
+│  ├─ <span class="file">AiConfig.java</span>                  <span class="cm">// ChatClient / ChatMemory / ToolCallbackProvider</span>
+│  ├─ <span class="file">VectorStoreConfig.java</span>         <span class="cm">// VectorStore / QA Advisor / 模块化 RAG</span>
+│  └─ <span class="file">DemoProperties.java</span>            <span class="cm">// demo.* 自定义配置</span>
+├─ <span class="dir">controller/</span>                       <span class="cm">// 10 个 REST Controller（含 Home 接口清单）</span>
+├─ <span class="dir">service/</span>
+│  └─ <span class="file">McpClientService.java</span>          <span class="cm">// MCP Client：连接 / 列工具 / 调用工具</span>
+├─ <span class="dir">tool/</span>                             <span class="cm">// @Tool 工具：Weather / Calculator / DateTime</span>
+├─ <span class="dir">rag/</span>
+│  ├─ <span class="file">KeywordEmbeddingModel.java</span>     <span class="cm">// 零依赖本地降级 Embedding</span>
+│  └─ <span class="file">RagService.java</span>                <span class="cm">// Markdown 解析 / Token 分块 / 检索 / 持久化</span>
+├─ <span class="dir">model/</span>                            <span class="cm">// 结构化输出 POJO（record）</span>
+├─ <span class="dir">dto/</span>                              <span class="cm">// 请求对象（含 ChatOptions / Assistant / MCP）</span>
+├─ <span class="dir">advisor/</span>
+│  └─ <span class="file">LoggingAdvisor.java</span>            <span class="cm">// 拦截器：请求内容 / Token / 耗时</span>
+└─ <span class="dir">demo/</span>
+   └─ <span class="file">AiExamplesRunner.java</span>          <span class="cm">// 可选：启动时自动演示全部能力</span>
+
+<span class="dir">src/main/resources</span>
+├─ <span class="file">application.yml</span>                   <span class="cm">// 默认配置（七牛云）+ MCP 声明 + demo.*</span>
+├─ <span class="file">application-*.yml</span>                 <span class="cm">// 供应商 profile：deepseek / openai / qiniu</span>
+├─ <span class="dir">static/</span>                           <span class="cm">// Vue 3 聊天前端</span>
+│  ├─ <span class="file">chat.html</span>                      <span class="cm">// 综合助手页面（SSE 流式）</span>
+│  └─ <span class="dir">vendor/</span>
+│     └─ <span class="file">vue.global.prod.js</span>          <span class="cm">// Vue 3 运行时（本地化，离线可用）</span>
+├─ <span class="dir">rag/</span>
+│  └─ <span class="file">spring-ai-faq.md</span>               <span class="cm">// 默认知识库文档</span>
+└─ <span class="dir">prompts/</span>                          <span class="cm">// 可渲染 Prompt 模板</span>
+   ├─ <span class="file">translate.st</span>                   <span class="cm">// 翻译模板</span>
+   └─ <span class="file">reviewer.st</span>                    <span class="cm">// 代码审查模板</span>
+  </pre>
+</section>
+
+<!-- ========== 全局架构 ========== -->
+<section id="arch">
+  <h2><span class="num">1</span>全局架构：一次请求的旅程</h2>
+  <p class="lead">无论哪个接口，请求都经由同一套 <code>ChatClient → Advisor 链 → ChatModel → 大模型</code> 主干。差异只在于中间挂载了哪些 Advisor / 工具。</p>
+  <div class="flow">
+    <div class="flowtitle">请求主链路（以带工具的对话为例）</div>
+    <div class="row">
+      <div class="node entry"><span class="t">HTTP 请求</span><span class="d">REST Controller</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">ChatClient</span><span class="d">prompt 构建器</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">默认 Advisor</span><span class="d">LoggingAdvisor</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">可选 Advisor</span><span class="d">记忆 / RAG</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">ChatModel</span><span class="d">OpenAI 兼容</span></div>
+      <span class="arrow">→</span>
+      <div class="node tool"><span class="t">工具调用</span><span class="d">@Tool 回环</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">生成最终回答</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">响应</span><span class="d">content / entity / Flux</span></div>
+    </div>
+    <p class="note">🔁 <b>工具调用回环</b>：模型返回 <code>tool_call</code> → Spring AI 执行对应 <code>@Tool</code> 方法 → 结果回填给模型 → 模型再决定继续调用或生成最终答案，可循环多轮。</p>
+  </div>
+</section>
+
+<section id="advisor">
+  <h2><span class="num">2</span>Advisor 机制（Spring AI 的拦截器）</h2>
+  <p class="lead">记忆、RAG、日志全部建立在 Advisor 之上 —— 它像 Servlet Filter，在请求前后织入逻辑，通过 <code>order</code> 决定执行顺序。</p>
+  <div class="flow">
+    <div class="flowtitle">Advisor 责任链（下行注入 → 调用模型 → 上行回填）</div>
+    <p class="phase">↓ before · 请求下行</p>
+    <div class="row nowrap">
+      <div class="node entry"><span class="t">ChatClientRequest</span><span class="d">用户消息</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">① LoggingAdvisor</span><span class="d">order=0 · 打印请求</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">② Memory</span><span class="d">注入历史消息</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">③ QuestionAnswer</span><span class="d">检索并拼接上下文</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">ChatModel</span><span class="d">调用大模型</span></div>
+    </div>
+    <p class="phase">↑ after · 响应上行</p>
+    <div class="row nowrap">
+      <div class="node model"><span class="t">ChatModel 返回</span><span class="d">completion</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">③' 文档回填</span><span class="d">检索结果入上下文</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">②' 记忆落库</span><span class="d">写入会话窗口</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">①' LoggingAdvisor</span><span class="d">after · 打印 Token</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">ChatClientResponse</span><span class="d">返回业务层</span></div>
+    </div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h4>🧠 记忆 Advisor</h4><p>按 <code>conversationId</code> 读取/写入消息窗口，无需业务代码关心上下文。</p></div>
+    <div class="card"><h4>📚 RAG Advisor</h4><p><code>QuestionAnswerAdvisor</code> 自动做相似度检索并拼入 Top-K 文档；<code>RetrievalAugmentationAdvisor</code> 则把「重写 → 检索 → 合并 → 增强」拆成可替换组件。</p></div>
+    <div class="card"><h4>📊 日志 Advisor</h4><p>本项目自定义，记录请求摘要与 Token 用量，是最贴近实战的扩展点。</p></div>
+  </div>
+</section>
+
+<!-- ========== 各示例 ========== -->
+<section id="examples">
+  <h2><span class="num">3</span>各示例流程详解</h2>
+  <p class="lead">15 个能力各对应一个 Controller / 服务。下面逐一给出调用流程图（⑫–⑮ 为本次补齐的能力）。</p>
+
+  <!-- 1 -->
+  <div class="flow" id="ex-chat">
+    <div class="flowtitle">① 基础对话 · <code>POST /api/chat</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">ChatController.chat</span><span class="d">PromptRequest</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">chatClient.prompt()</span><span class="d">.user(message)</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">默认系统提示词</span><span class="d">AiConfig 注入</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">.content()</span><span class="d">纯文本回复</span></div>
+    </div>
+  </div>
+
+  <!-- 2 -->
+  <div class="flow" id="ex-stream">
+    <div class="flowtitle">② 流式输出（SSE） · <code>POST /api/chat/stream</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">ChatController.stream</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">produces=text/event-stream</span><span class="d">Flux&lt;String&gt;</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">逐 token 推送</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">SSE 流</span><span class="d">浏览器实时渲染</span></div>
+    </div>
+    <p class="note">与基础对话唯一区别：返回 <code>Flux</code> 而非一次性 <code>String</code>，适合打字机效果。</p>
+  </div>
+
+  <!-- 3 -->
+  <div class="flow" id="ex-role">
+    <div class="flowtitle">③ 角色设定 · <code>POST /api/chat/role</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">RoleRequest</span><span class="d">role + message</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">switch(role)</span><span class="d">translator / interviewer / reviewer</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">.system(人设提示词)</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">.user(message)</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">内容</span></div>
+    </div>
+  </div>
+
+  <!-- 4 -->
+  <div class="flow" id="ex-template">
+    <div class="flowtitle">④ Prompt 模板 · <code>POST /api/chat/template/translate</code> &amp; <code>/review</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">TemplateRequest</span><span class="d">topic / language / style</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">PromptTemplate.render()</span><span class="d">classpath:prompts/*.st</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">{占位符} 填充</span><span class="d">如 {text} {targetLanguage}</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">.user(渲染结果)</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">译文 / 审查意见</span></div>
+    </div>
+    <p class="note">模板文件 <code>translate.st</code> / <code>reviewer.st</code> 在 Controller 构造时加载，把「提示词工程」与「业务参数」解耦。</p>
+  </div>
+
+  <!-- 5 -->
+  <div class="flow" id="ex-structured">
+    <div class="flowtitle">⑤ 结构化输出 · <code>POST /api/structured/{movie|sentiment|travel}</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">PromptRequest</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">系统提示约束 JSON</span><span class="d">「只输出 JSON，不要代码块」</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">返回 JSON 文本</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">.entity(POJO.class)</span><span class="d">Jackson 反序列化</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">MovieRecommendation</span><span class="d">record 强类型对象</span></div>
+    </div>
+    <p class="note">POJO 字段用 <code>@JsonPropertyDescription</code> 标注，会随 schema 一起发给模型，引导其产出结构正确的 JSON。</p>
+  </div>
+
+  <!-- 6 -->
+  <div class="flow" id="ex-tools">
+    <div class="flowtitle">⑥ 工具调用（Function Calling） · <code>POST /api/tools/*</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">ToolController</span><span class="d">weather / calc / time / auto</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">.tools(...)</span><span class="d">挂载 @Tool 对象</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">决定是否需要工具</span></div>
+    </div>
+    <div class="row" style="margin-left:24px">
+      <div class="loop">
+        <span>🔁 需要工具？</span>
+        <span class="arrow">→</span>
+        <div class="node tool"><span class="t">@Tool 方法执行</span><span class="d">currentWeather / calculate / now</span></div>
+        <span class="arrow">→</span>
+        <div class="node model"><span class="t">结果回填 → 再问模型</span></div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="node out"><span class="t">.content() 最终回答</span></div>
+    </div>
+    <p class="note"><code>/auto</code> 一次挂载三个工具，由模型自行选择；这是 Agent 能力的最小雏形。工具同时被 <code>ToolCallbackProvider</code> 暴露给 MCP 客户端。</p>
+  </div>
+
+  <!-- 7 -->
+  <div class="flow" id="ex-memory">
+    <div class="flowtitle">⑦ 多轮记忆 · <code>POST /api/memory</code> · <code>GET/DELETE /api/memory/{id}</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">MemoryRequest</span><span class="d">conversationId + message</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">MessageChatMemoryAdvisor</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">ChatMemory</span><span class="d">MessageWindowChatMemory(max=20)</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">InMemoryChatMemoryRepository</span><span class="d">按会话隔离</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">带完整上下文</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">回答 + 历史落库</span></div>
+    </div>
+    <p class="note">相同 <code>conversationId</code> 共享上下文，不同 ID 互不可见；<code>DELETE</code> 可清空会话。生产建议换 JDBC/Redis 存储。</p>
+  </div>
+
+  <!-- 8 -->
+  <div class="flow" id="ex-rag">
+    <div class="flowtitle">⑧ RAG 检索增强 · <code>/api/rag/ingest</code> · <code>/search</code> · <code>/ask</code></div>
+
+    <p class="phase">阶段 A — 文档入库（写入）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">ingest(source, content)</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">MarkdownDocumentReader</span><span class="d">.md 解析；纯文本走 TextReader</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">TokenTextSplitter</span><span class="d">按 token 切块（chunk-size=300）</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">Document 列表</span><span class="d">text + metadata(source)</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">VectorStore.add()</span><span class="d">SimpleVectorStore（内存）</span></div>
+    </div>
+    <p class="note">启动时 <code>@PostConstruct</code> 自动加载 <code>rag/spring-ai-faq.md</code>；<code>demo.rag.enrich-keywords=true</code> 时再用模型生成关键词 metadata。</p>
+
+    <p class="phase">阶段 B — 检索问答（读取）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">ask(question)</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">QuestionAnswerAdvisor</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">similaritySearch(Top-K)</span><span class="d">topK=4，可按 source 过滤</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">上下文拼入 Prompt</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">基于知识库作答</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">回答</span></div>
+    </div>
+
+    <p class="phase">阶段 C — 持久化（可选）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">/store/save</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">SimpleVectorStore.save()</span><span class="d">data/vector-store.json</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">/store/load 恢复</span><span class="d">重启不丢向量</span></div>
+    </div>
+  </div>
+
+  <!-- 9 -->
+  <div class="flow" id="ex-embed">
+    <div class="flowtitle">⑨ Embedding 向量化 · <code>POST /api/embedding</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">EmbeddingRequest</span><span class="d">text</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">EmbeddingModel.embed()</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">KeywordEmbeddingModel</span><span class="d">本地哈希分桶（降级）</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">float[] 向量</span><span class="d">512 维，返回前 8 位预览</span></div>
+    </div>
+    <p class="note">该实现零依赖、确定性，保证 RAG 示例在免费模型上也能跑通；语义召回弱于真实 Embedding，仅供演示。</p>
+  </div>
+
+  <!-- 10 -->
+  <div class="flow" id="ex-vision">
+    <div class="flowtitle">⑩ 多模态图片理解 · <code>POST /api/vision/describe</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">VisionRequest</span><span class="d">prompt + imageUrl</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">开关检查 demo.vision.enabled</span><span class="d">默认 false → 直接提示</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">UserMessage + Media</span><span class="d">图片以 URI 传入</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">视觉大模型</span><span class="d">GPT-4o / qwen-vl</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">图片描述</span></div>
+    </div>
+  </div>
+
+  <!-- 11 -->
+  <div class="flow" id="ex-mcp">
+    <div class="flowtitle">⑪ MCP Server · <code>GET /api/mcp/info</code> · <code>SSE /sse</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">MCP 客户端</span><span class="d">如 Claude / Cursor</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">SSE 连接 /sse</span><span class="d">spring-ai-starter-mcp-server-webmvc</span></div>
+      <span class="arrow">→</span>
+      <div class="node tool"><span class="t">复用同一 ToolCallbackProvider</span><span class="d">weather / calc / time</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">工具执行结果</span><span class="d">回传客户端</span></div>
+    </div>
+    <p class="note">关键点：<b>同一份 <code>@Tool</code> 同时服务「REST 直接调用」和「MCP 远程调用」</b>，工具代码只写一次。SSE 端点 <code>/sse</code>，消息端点 <code>/mcp/message</code>。</p>
+  </div>
+
+  <!-- 12 -->
+  <div class="flow" id="ex-options">
+    <div class="flowtitle">⑫ ChatOptions 逐次参数控制 · <code>POST /api/chat/options</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">ChatOptionsRequest</span><span class="d">temperature / topP / maxTokens / model / stop / system</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">OpenAiChatOptions.builder()</span><span class="d">仅覆盖传入字段</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">chatClient.prompt()</span><span class="d">.system().user().options()</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">模型返回</span><span class="d">answer + 实际生效参数</span></div>
+    </div>
+    <p class="note">优先级：<b>请求级 <code>ChatOptions</code> &gt; <code>application.yml</code> 默认值</b>。同一个 <code>ChatClient</code> 可对不同请求使用不同温度与最大长度，无需为每种配置各建一个客户端。<code>maxTokens</code> 用 <code>@Min/@Max</code> 校验（1–32768），<code>temperature</code> 建议 0–2。</p>
+  </div>
+
+  <!-- 13 -->
+  <div class="flow" id="ex-modular">
+    <div class="flowtitle">⑬ 模块化 RAG（Modular RAG）· <code>POST /api/rag/ask-modular</code></div>
+
+    <p class="phase">阶段 A — 装配期（Bean 初始化一次）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">RetrievalAugmentationAdvisor.builder()</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">queryTransformers()</span><span class="d">RewriteQueryTransformer（可选）</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">documentRetriever()</span><span class="d">VectorStoreDocumentRetriever</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">documentJoiner()</span><span class="d">ConcatenationDocumentJoiner</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">queryAugmenter()</span><span class="d">ContextualQueryAugmenter</span></div>
+    </div>
+
+    <p class="phase">阶段 B — 请求期（每次问答）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">question</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">重写 Query</span><span class="d">demo.rag.rewrite-query-enabled</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">向量检索 Top-K</span><span class="d">topK / similarityThreshold</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">合并文档</span><span class="d">去重 + 拼接</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">增强上下文</span><span class="d">allowEmptyContext=true</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">回答</span></div>
+    </div>
+    <p class="note">与 <code>QuestionAnswerAdvisor</code> 的区别：<b>每一步都是可替换的组件</b>。想加多路查询可以插 <code>MultiQueryExpander</code>，想换检索器可以换成 Web 检索 / 混合检索，而不用改业务代码。Query 重写会额外调用一次模型，免费模型上默认关闭。</p>
+  </div>
+
+  <!-- 14 -->
+  <div class="flow" id="ex-mcp-client">
+    <div class="flowtitle">⑭ MCP Client 反向消费 · <code>GET /api/mcp/client/tools</code> · <code>POST /api/mcp/client/call</code> · <code>/client/chat</code></div>
+    <div class="row">
+      <div class="node entry"><span class="t">McpClientService.open(url)</span><span class="d">默认 http://localhost:8080</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">HttpClientSseClientTransport</span><span class="d">SSE + JSON mapper</span></div>
+      <span class="arrow">→</span>
+      <div class="node tool"><span class="t">McpSyncClient.initialize()</span><span class="d">握手 / 协商能力</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">listTools()</span><span class="d">发现远端工具与 schema</span></div>
+      <span class="arrow">→</span>
+      <div class="node tool"><span class="t">callTool(tool, args)</span><span class="d">提取 TextContent</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">closeGracefully()</span><span class="d">finally 中释放连接</span></div>
+    </div>
+    <p class="note">三个层次：<b>① 列工具</b>（<code>/client/tools</code>）看清远端能力；<b>② 直接调用</b>（<code>/client/call</code>）不经过模型，适合确定性编排；<b>③ 挂到模型上</b>（<code>/client/chat</code>）用 <code>SyncMcpToolCallbackProvider</code> 把远端工具变成 Function Calling 的候选。<br>默认 URL 指向本项目自己（<code>demo.mcp.default-base-url</code>），所以这个应用<b>既是 MCP Server 又是 MCP Client</b>，可单机自测；换个 <code>?url=</code> 就能连 GitHub / 文件系统等第三方 Server。连接失败会返回提示文本，不会 500。</p>
+  </div>
+
+  <!-- 15 -->
+  <div class="flow" id="ex-assistant">
+    <div class="flowtitle">⑮ 综合助手 + Vue 3 前端 · <code>POST /api/assistant</code> · <code>/api/assistant/stream</code> · <code>GET /chat.html</code></div>
+
+    <p class="phase">阶段 A — 一个请求里叠加多种能力</p>
+    <div class="row">
+      <div class="node entry"><span class="t">AssistantRequest</span><span class="d">conversationId / message / useRag</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">MessageChatMemoryAdvisor</span><span class="d">按会话 ID 读写历史</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">QuestionAnswerAdvisor</span><span class="d">useRag=true 时才挂载</span></div>
+      <span class="arrow">→</span>
+      <div class="node tool"><span class="t">.tools(weather, calc, time)</span><span class="d">模型自行决定是否调用</span></div>
+      <span class="arrow">→</span>
+      <div class="node model"><span class="t">大模型</span><span class="d">系统提示词约束输出风格</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">回答 / SSE 增量</span></div>
+    </div>
+
+    <p class="phase">阶段 B — 浏览器侧（Vue 3）</p>
+    <div class="row">
+      <div class="node entry"><span class="t">chat.html</span><span class="d">Vue 3 全局构建，无需 npm</span></div>
+      <span class="arrow">→</span>
+      <div class="node"><span class="t">fetch + AbortController</span><span class="d">可中途停止生成</span></div>
+      <span class="arrow">→</span>
+      <div class="node store"><span class="t">ReadableStream 解析</span><span class="d">按空行切分 data: 事件</span></div>
+      <span class="arrow">→</span>
+      <div class="node out"><span class="t">响应式渲染</span><span class="d">逐字追加 + 自动滚动</span></div>
+    </div>
+    <p class="note">前端要点：Vue 运行时放在 <code>static/vendor/vue.global.prod.js</code>，<b>离线也能打开</b>，不需要 Node 构建链；用 <code>v-cloak</code> 避免首屏闪烁；「清空」按钮会同时 <code>DELETE /api/memory/{id}</code> 清服务端记忆；RAG 开关是请求级参数，不重启就能切换。</p>
+  </div>
+</section>
+
+<!-- ========== 运维 ========== -->
+<section id="ops">
+  <h2><span class="num">4</span>运行与配置</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h4>▶️ 启动（默认七牛云）</h4>
+      <p><code>$env:QINIU_API_KEY="sk-xxx"</code><br><code>mvn spring-boot:run</code><br>
+      访问 <code>http://localhost:8080/</code> 查看全部接口清单（<code>HomeController</code> 自动生成），<br>
+      聊天页面：<code>http://localhost:8080/chat.html</code>（Vue 3 + SSE）。</p>
+    </div>
+    <div class="card">
+      <h4>🧪 一键演示（不调 HTTP）</h4>
+      <p><code>mvn spring-boot:run "-Dspring-boot.run.jvmArguments=-Ddemo.runner.enabled=true"</code><br>控制台依次打印 7 段演示结果（对话/角色/结构化/工具/时间/RAG/检索）。</p>
+    </div>
+    <div class="card">
+      <h4>🔀 切换供应商</h4>
+      <p>DeepSeek：<code>DEEPSEEK_API_KEY</code> + <code>profiles=deepseek</code><br>OpenAI：<code>OPENAI_API_KEY</code> + <code>profiles=openai</code><br>或纯环境变量：<code>AI_BASE_URL</code> / <code>AI_MODEL</code>。</p>
+    </div>
+    <div class="card">
+      <h4>⚙️ 关键配置项 <code>demo.*</code></h4>
+      <p><code>embedding.dimensions</code>=512 · <code>vision.enabled</code>=false · <code>runner.enabled</code>=false<br>
+      <code>rag.top-k</code>=4 · <code>rag.similarity-threshold</code>=0.0 · <code>rag.chunk-size</code>=300<br>
+      <code>rag.rewrite-query-enabled</code>=false · <code>rag.enrich-keywords</code>=false<br>
+      <code>rag.store-file</code>=data/vector-store.json · <code>mcp.default-base-url</code>=http://localhost:8080</p>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <h2><span class="num">5</span>能力降级与生产建议</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h4>🛡️ 免费模型的优雅降级</h4>
+      <p><span class="pill crit">注意</span><code>qiniu/conatus-free</code> 可能不支持 Function Calling / 视觉 / Embedding。<br>
+      项目对策：工具与图片接口在能力缺失时返回<b>提示而非报错</b>；向量库使用<b>本地确定性哈希向量</b>兜底，保证 RAG 永远跑得通。</p>
+    </div>
+    <div class="card">
+      <h4>🏭 生产环境升级清单</h4>
+      <p>① API Key 走环境变量，不入库<br>
+      ② <code>MessageWindowChatMemory</code> → JDBC / Redis 持久化<br>
+      ③ <code>SimpleVectorStore</code> → pgvector / Redis / Qdrant<br>
+      ④ <code>KeywordEmbeddingModel</code> → 真实 Embedding（OpenAI / 通义 / Ollama）</p>
+    </div>
+  </div>
+
+  <h3>接口速查表</h3>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td class="method POST">POST</td><td><code>/api/chat</code></td><td>基础对话</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/chat/stream</code></td><td>流式对话（SSE）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/chat/role</code></td><td>角色设定对话</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/chat/template/translate</code></td><td>Prompt 模板-翻译</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/chat/template/review</code></td><td>Prompt 模板-代码审查</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/structured/movie</code></td><td>结构化输出-电影推荐</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/structured/sentiment</code></td><td>结构化输出-情感分析</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/structured/travel</code></td><td>结构化输出-旅行计划</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/tools/weather</code></td><td>工具调用-天气</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/tools/calc</code></td><td>工具调用-计算器</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/tools/time</code></td><td>工具调用-时间</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/tools/auto</code></td><td>工具调用-自动选择</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/memory</code></td><td>多轮记忆对话</td></tr>
+      <tr><td class="method GET">GET</td><td><code>/api/memory/{conversationId}</code></td><td>查看记忆</td></tr>
+      <tr><td class="method DELETE">DELETE</td><td><code>/api/memory/{conversationId}</code></td><td>清空记忆</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/ingest</code></td><td>RAG 导入文档（Markdown 解析 + Token 分块）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/search</code></td><td>RAG 相似度检索（可按 source 过滤）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/ask</code></td><td>RAG 知识库问答（QuestionAnswerAdvisor）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/ask-modular</code></td><td>模块化 RAG 问答</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/store/save</code></td><td>向量库落盘</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/rag/store/load</code></td><td>向量库恢复</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/chat/options</code></td><td>ChatOptions 参数控制</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/assistant</code></td><td>综合助手（记忆 + 工具 + 可选 RAG）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/assistant/stream</code></td><td>综合助手流式（SSE）</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/embedding</code></td><td>文本向量化</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/vision/describe</code></td><td>图片理解（需模型支持）</td></tr>
+      <tr><td class="method GET">GET</td><td><code>/api/mcp/info</code></td><td>MCP Server 工具信息</td></tr>
+      <tr><td class="method GET">GET</td><td><code>/api/mcp/client/tools</code></td><td>MCP Client-列出远端工具</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/mcp/client/call</code></td><td>MCP Client-直接调用工具</td></tr>
+      <tr><td class="method POST">POST</td><td><code>/api/mcp/client/chat</code></td><td>MCP Client-让模型调用远端工具</td></tr>
+      <tr><td class="method GET">GET</td><td><code>/chat.html</code></td><td>Vue 3 聊天前端页面</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:18px">📄 同源 <code>README.md</code> 提供更完整的 curl 测试样例与生产部署建议。</p>
+</section>
+
+<section id="roadmap">
+  <h2><span class="num">6</span>后续路线图</h2>
+  <p class="lead">P0 已经全部落地（代码 + 本文档同步）；P1/P2 是继续演进时性价比最高的方向。</p>
+
+  <div class="road">
+    <div class="roadhead"><span class="prio p0">P0 已完成</span> 补齐示例完整性</div>
+    <div class="grid g2">
+      <div class="card">
+        <h4>📄 文档解析链</h4>
+        <p>用 <code>MarkdownDocumentReader</code> + <code>TokenTextSplitter</code> 替换手写切分，支持 .md 结构化解析与按 token 分块。</p>
+        <div class="meta"><span class="ok">已完成</span><span>RagService</span><span>demo.rag.chunk-size</span></div>
+      </div>
+      <div class="card">
+        <h4>🎛️ ChatOptions</h4>
+        <p>请求级覆盖 temperature / topP / maxTokens / model / stop，演示配置优先级。</p>
+        <div class="meta"><span class="ok">已完成</span><span>/api/chat/options</span></div>
+      </div>
+      <div class="card">
+        <h4>🧱 模块化 RAG</h4>
+        <p><code>RetrievalAugmentationAdvisor</code>：Query 重写 → 检索 → 合并 → 上下文增强，每步可替换。</p>
+        <div class="meta"><span class="ok">已完成</span><span>/api/rag/ask-modular</span></div>
+      </div>
+      <div class="card">
+        <h4>🧲 MCP Client</h4>
+        <p>同一应用既是 Server 又是 Client：列工具、直接调用、把远端工具挂到模型上做 Function Calling。</p>
+        <div class="meta"><span class="ok">已完成</span><span>McpClientService</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="road">
+    <div class="roadhead"><span class="prio p1">P1 建议下一步</span> 从 Demo 走向可用</div>
+    <div class="grid g2">
+      <div class="card">
+        <h4>💾 状态外置</h4>
+        <p>聊天记忆换 JDBC / Redis，向量库换 pgvector 或 Qdrant，多实例部署不再丢上下文。</p>
+        <div class="meta"><span class="new">待办</span><span>ChatMemoryRepository</span><span>VectorStore</span></div>
+      </div>
+      <div class="card">
+        <h4>🛡️ 工具安全</h4>
+        <p>给 <code>@Tool</code> 加参数白名单与人工确认（HITL），限制危险工具（文件写、SQL 执行）。</p>
+        <div class="meta"><span class="new">待办</span><span>ToolCallback 包装</span></div>
+      </div>
+      <div class="card">
+        <h4>📈 可观测性</h4>
+        <p>Micrometer 指标 + 链路追踪：每次请求的 Token 数、耗时、工具调用次数、检索命中率。</p>
+        <div class="meta"><span class="new">待办</span><span>LoggingAdvisor 扩展</span></div>
+      </div>
+      <div class="card">
+        <h4>🧪 回归测试</h4>
+        <p>用 <code>MockChatModel</code> 做接口级测试，避免 CI 依赖真实模型额度。</p>
+        <div class="meta"><span class="new">待办</span><span>@SpringBootTest</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="road">
+    <div class="roadhead"><span class="prio p2">P2 进阶方向</span> 更复杂的 AI 应用形态</div>
+    <div class="grid g2">
+      <div class="card">
+        <h4>🕸️ Agent 工作流</h4>
+        <p>用 Spring AI Graph / 自定义状态机编排多步 Agent：规划 → 调用工具 → 反思 → 汇总。</p>
+        <div class="meta"><span>规划中</span><span>多步 Agent</span></div>
+      </div>
+      <div class="card">
+        <h4>🔍 混合检索</h4>
+        <p>向量 + 关键词（BM25）双路召回再重排（Rerank），显著提升长文档问答准确率。</p>
+        <div class="meta"><span>规划中</span><span>documentJoiner</span></div>
+      </div>
+      <div class="card">
+        <h4>🧰 前端工程化</h4>
+        <p>把单文件 <code>chat.html</code> 拆成 Vite + Vue 3 SFC 工程，支持组件复用与会话列表管理。</p>
+        <div class="meta"><span>规划中</span><span>Vite / TS</span></div>
+      </div>
+      <div class="card">
+        <h4>📊 效果评测</h4>
+        <p>建立问答评测集，用 LLM-as-Judge 量化回答正确率与检索召回，形成可回归的质量基线。</p>
+        <div class="meta"><span>规划中</span><span>Eval</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="order">
+    <span class="step"><b>1</b> 状态外置</span>
+    <span class="step"><b>2</b> 工具安全</span>
+    <span class="step"><b>3</b> 可观测性</span>
+    <span class="step"><b>4</b> 回归测试</span>
+    <span class="step"><b>5</b> 混合检索</span>
+    <span class="step"><b>6</b> Agent 工作流</span>
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,494 @@
+/* ==========================================================================
+   全局样式 styles.css
+   --------------------------------------------------------------------------
+   按区块组织：
+     1. 主题变量（颜色）
+     2. 基础重置 / 布局
+     3. 顶部栏 header
+     4. 消息区 main
+     5. 输入区 footer
+   颜色统一走 CSS 变量，改主题只需改 :root 里的值。
+   ========================================================================== */
+
+/* ---- 1. 主题变量 ---------------------------------------------------------- */
+:root {
+  --bg: #0f1117;      /* 页面背景 */
+  --panel: #171a23;   /* 面板/气泡背景 */
+  --panel2: #1e222e;  /* 次级面板（输入框、按钮） */
+  --line: #2a2f3d;    /* 边框线 */
+  --text: #e6e9ef;    /* 主文字 */
+  --muted: #9aa3b2;   /* 次要文字 */
+  --accent: #5b8cff;  /* 强调色（光标、链接） */
+  --green: #3ecf8e;   /* 在线状态点、RAG 开启 */
+}
+
+/* ---- 2. 基础重置 / 布局 --------------------------------------------------- */
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+/* v-cloak：Vue 挂载前隐藏，避免未编译模板闪烁 */
+[v-cloak] {
+  display: none;
+}
+
+/* 应用根容器：纵向铺满，min-height:0 让内部滚动生效 */
+#app {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(900px 500px at 20% -10%, rgba(91, 140, 255, 0.15), transparent 60%), var(--bg);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- 3. 顶部栏 header ----------------------------------------------------- */
+header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 17, 23, 0.75);
+  backdrop-filter: blur(8px);
+  position: static; /* 吸顶交给布局层导航栏，这里不再 sticky */
+  flex-wrap: wrap; /* 窄屏换行 */
+}
+
+header h1 {
+  font-size: 16px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 标题前的绿色在线小圆点 */
+header .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+/* 右侧控件组：靠右对齐 */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.controls label {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.controls input[type="text"] {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  width: 150px;
+  outline: none;
+}
+
+.controls input[type="text"]:focus {
+  border-color: #3b5bd0;
+}
+
+/* 胶囊按钮（RAG 开关） */
+.pill {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* RAG 开启态：绿色高亮 */
+.pill.on {
+  border-color: rgba(62, 207, 142, 0.5);
+  color: var(--green);
+  background: rgba(62, 207, 142, 0.08);
+}
+
+/* 普通按钮（清空、API 文档） */
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: #3b5bd0;
+}
+
+/* <a> 用 .btn 样式时去掉下划线并对齐 */
+a.btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* ---- 4. 消息区 main ------------------------------------------------------- */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 26px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+/* 单条消息：头像 + 气泡，带淡入动画 */
+.msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: fade 0.2s ease;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+/* 用户 / 机器人头像用不同渐变区分 */
+.msg.user .avatar {
+  background: linear-gradient(135deg, #3b5bd0, #5b8cff);
+}
+
+.msg.bot .avatar {
+  background: linear-gradient(135deg, #1f5c45, #3ecf8e);
+}
+
+/* 气泡：保留换行、长词换行 */
+.bubble {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 15px;
+  font-size: 14px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.msg.user .bubble {
+  background: #1b2237;
+  border-color: #2b3350;
+}
+
+/* 流式生成时的闪烁光标 */
+.cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  background: var(--accent);
+  vertical-align: -2px;
+  margin-left: 2px;
+  animation: blink 1s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* 空状态 */
+.empty {
+  margin: auto;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 2;
+}
+
+.empty b {
+  color: var(--text);
+}
+
+/* 推荐问题 */
+.tips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.tip {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 20px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.tip:hover {
+  border-color: #3b5bd0;
+  color: var(--accent);
+}
+
+/* ---- 5. 输入区 footer ----------------------------------------------------- */
+footer {
+  padding: 14px 18px 22px;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+}
+
+/* 输入条：输入框 + 发送按钮 */
+.inputbar {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+}
+
+.inputbar textarea {
+  flex: 1;
+  resize: none;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  max-height: 160px;
+  min-height: 24px;
+  padding: 6px 8px;
+}
+
+.inputbar textarea::placeholder {
+  color: #6b7385;
+}
+
+/* 发送按钮（渐变）；发送中切换为 .stop 红色 */
+.send {
+  background: linear-gradient(135deg, #4b7bff, #7c5cff);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.send.stop {
+  background: linear-gradient(135deg, #9a3b5a, #c2557a);
+}
+
+/* 底部提示文字 */
+.hint {
+  color: #6b7385;
+  font-size: 11.5px;
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ==========================================================================
+   6. 布局层 layout（DefaultLayout：顶部导航 + 内容区）
+   ========================================================================== */
+/* 布局根容器：纵向铺满，min-height:0 让内部滚动生效 */
+.layout {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 顶部导航栏：吸顶，品牌 + 站内链接 + API 文档 */
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 22px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(15, 17, 23, 0.75);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  flex-wrap: wrap;
+}
+
+/* 品牌：绿色小圆点 + 名称 */
+.topnav .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.topnav .brand .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+/* 导航链接组：靠右 */
+.navlinks {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.navlinks a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 13px;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.navlinks a:hover {
+  color: var(--text);
+}
+
+/* 当前路由高亮（vue-router 自动加的精确匹配类） */
+.navlinks a.router-link-exact-active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+/* ==========================================================================
+   7. 页面视图 views
+   ========================================================================== */
+/* 聊天页容器：纵向铺满，内部 header/main/footer 各自布局 */
+.chat-view {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+/* 首页容器：可滚动，居中限宽 */
+.home-view {
+  flex: 1;
+  overflow-y: auto;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 40px 18px;
+}
+
+/* 首页顶部简介 */
+.hero {
+  text-align: center;
+  margin-bottom: 34px;
+}
+
+.hero h1 {
+  font-size: 26px;
+  margin: 0 0 10px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 0;
+}
+
+/* 功能入口卡片网格：自适应列数 */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: block;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px;
+  text-decoration: none;
+  color: var(--text);
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.card:hover {
+  border-color: #3b5bd0;
+  transform: translateY(-2px);
+}
+
+.card-icon {
+  font-size: 24px;
+}
+
+.card h3 {
+  margin: 10px 0 6px;
+  font-size: 15px;
+}
+
+.card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.7;
+}

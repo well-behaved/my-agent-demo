@@ -1,0 +1,12 @@
+spring:
+  config:
+    activate:
+      on-profile: deepseek
+  ai:
+    openai:
+      api-key: ${DEEPSEEK_API_KEY:sk-demo-not-set}
+      base-url: ${AI_BASE_URL:https://api.deepseek.com}
+      chat:
+        options:
+          model: ${AI_MODEL:deepseek-v4-flash}
+          temperature: 0.7

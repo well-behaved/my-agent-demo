@@ -1,0 +1,28 @@
+spring:
+  config:
+    activate:
+      on-profile: qiniu
+  ai:
+    openai:
+      # 七牛云免费大模型（OpenAI 兼容协议）
+      # 划重点：base-url 绝对不能加 /v1 后缀，Spring AI 内部会自动拼接请求路径，加了反而会 404
+      # 通过环境变量 QINIU_API_KEY 提供密钥（不要把真实 key 写进仓库）
+      api-key: ${QINIU_API_KEY:}
+      base-url: ${AI_BASE_URL:https://api.qnaigc.com}
+      chat:
+        options:
+          # 默认用七牛云免费的 conatus-free 模型，要换别的模型改 AI_MODEL 环境变量
+          model: ${AI_MODEL:qiniu/conatus-free}
+          # 输出随机性：0.7 是平衡值；更固定用 0.2~0.3，写创意内容用 0.9 以上
+          temperature: 0.7
+    # 大模型请求重试：默认只对 5xx / 超时重试，4xx（含 429 限流）默认不重试、直接失败。
+    # 免费模型经常被限流（429 rate_limit_exceeded_error），这里放开 429 自动重试几次；
+    # 退避调小，避免默认指数退避越等越久（默认 2s → 10s → 50s …）。
+    retry:
+      on-http-codes:
+        - 429
+      max-attempts: 4
+      backoff:
+        initial-interval: 2000ms
+        multiplier: 2
+        max-interval: 10000ms

@@ -1,0 +1,86 @@
+<script setup>
+// ============================================================================
+// 综合助手页面 ChatView
+// ----------------------------------------------------------------------------
+// 由原来的 App.vue 抽出来的「聊天页」。职责：把业务逻辑层（useChat）和
+// 展示组件层（Header / MessageList / Composer）连接起来，并处理少量与
+// DOM 相关的交互（聚焦输入框）。
+//
+// 数据流：
+//   useChat() 提供响应式状态（messages/input/sending/...）和方法（send/stop/...）
+//        ↓ 通过 props 传给子组件
+//   子组件只负责展示 + 触发事件（emit）
+//        ↓ 事件回到这里，调用 useChat 的方法
+//   逻辑层更新状态 → 视图自动刷新
+// ============================================================================
+
+import { ref, watch, nextTick } from 'vue'
+import { useChat } from '../composables/useChat'
+import ChatHeader from '../components/ChatHeader.vue'
+import ChatMessageList from '../components/ChatMessageList.vue'
+import ChatComposer from '../components/ChatComposer.vue'
+
+// 从组合式函数里取出所有状态和方法。
+// 这些 ref 在模板中会自动解包（不用写 .value）。
+const {
+  messages,          // 消息列表（ref 数组）
+  input,             // 输入框内容（ref 字符串）
+  sending,           // 是否正在发送/接收（ref 布尔）
+  useRag,            // 是否开启 RAG（ref 布尔）
+  conversationId,    // 会话 ID（ref 字符串）
+  send,              // 发送消息
+  stop,              // 停止生成
+  clearChat,         // 清空会话
+  toggleRag,         // 切换 RAG 开关
+  onConversationChange // 会话 ID 变更后的处理（清空消息）
+} = useChat()
+
+// 拿到 ChatComposer 组件实例的引用，用于调用它暴露的 focus() 方法。
+const composerRef = ref(null)
+
+// 点击「推荐问题」时：把问题填进输入框，并在 DOM 更新后聚焦输入框。
+function applyTip(text) {
+  input.value = text
+  // nextTick：等 Vue 把 input 的新值渲染到 textarea 之后再聚焦，
+  // 否则可能聚焦到旧内容上。
+  nextTick(() => composerRef.value?.focus())
+}
+
+// 会话 ID 输入框失焦/回车（change 事件）时触发：
+// 交给逻辑层做「空值归一化 + 清空当前消息」。
+function handleConversationChange() {
+  onConversationChange()
+}
+
+// 监听 sending 从 true → false（一轮对话结束），让输入框重新获得焦点，
+// 方便用户连续输入。prev && !now 保证只在「结束」这一刻触发，而不是开始。
+watch(sending, (now, prev) => {
+  if (prev && !now) nextTick(() => composerRef.value?.focus())
+})
+</script>
+
+<template>
+  <section class="chat-view">
+    <!-- 顶部工具条：会话 ID、RAG 开关、清空（品牌/导航在布局层） -->
+    <!-- v-model:conversation-id 是自定义 v-model，等价于 :conversation-id + @update:conversation-id -->
+    <ChatHeader
+      v-model:conversation-id="conversationId"
+      :use-rag="useRag"
+      @toggle-rag="toggleRag"
+      @clear="clearChat"
+      @change="handleConversationChange"
+    />
+
+    <!-- 中间消息区：只接收 messages，点击推荐问题时抛出 apply-tip 事件 -->
+    <ChatMessageList :messages="messages" @apply-tip="applyTip" />
+
+    <!-- 底部输入区：v-model 双向绑定 input，sending 控制按钮显示「发送/停止」 -->
+    <ChatComposer
+      ref="composerRef"
+      v-model="input"
+      :sending="sending"
+      @send="send"
+      @stop="stop"
+    />
+  </section>
+</template>

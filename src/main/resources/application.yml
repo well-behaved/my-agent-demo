@@ -1,0 +1,77 @@
+# 项目启动后访问的端口，改了之后就用新端口访问接口就行
+server:
+  port: 8080
+
+spring:
+  application:
+    # 应用唯一标识，日志、服务注册的时候会用到，本地开发随便改不影响
+    name: spring-ai-demo
+  # 默认激活 qiniu 配置（七牛云免费模型）：服务商相关的 key / base-url / 模型都放在 application-qiniu.yml
+  # 切到其它服务商：启动时加 -Dspring.profiles.active=openai 或 deepseek 覆盖即可
+  profiles:
+    active: qiniu
+  ai:
+    openai:
+      # 当前所有服务商都走 OpenAI 兼容协议；免费模型没有真正的向量接口，
+      # 这里填占位 key 只为通过 Spring AI 的 embedding 启动校验，
+      # 实际 RAG 走 VectorStoreConfig 里的本地 KeywordEmbeddingModel，不会真发请求到这里。
+      embedding:
+        api-key: ${QINIU_API_KEY:sk-demo-not-set}
+    # MCP协议自动托管配置：你完全不用自己手写大模型工具调用的解析、注册逻辑
+    # 只要加了这段，Spring AI自动把你项目里写的天气、计算器、时间工具全部注册给大模型
+    mcp:
+      server:
+        # MCP服务的名字，大模型连接的时候会识别到，不用改
+        name: spring-ai-demo-mcp
+        # 版本号，随便写不影响
+        version: 1.0.0
+        # 用SSE长连接通信，工具调用的结果可以实时流式返回，比普通HTTP体验好
+        protocol: sse
+        # 同步模式：工具执行完直接返回结果，刚好适配你现在这些快速返回的工具
+        type: sync
+        # 对外声明这个服务支持工具调用能力，告诉大模型可以来这里调用工具
+        capabilities:
+          tool: true
+        # 专门给大模型看的说明书：告诉它这个服务有啥工具、什么时候该调用
+        # 你加了新工具直接改这段描述就行，大模型自动就会用
+        instructions: "Spring AI 示例 MCP Server，提供天气、计算器和时间工具。"
+
+# 这个demo自己的业务配置，所有自定义开关都在这里
+demo:
+  # 本地降级向量的配置，因为免费模型没有向量接口才用的
+  embedding:
+    # 本地生成的向量维度，和后续向量库的要求对应，别乱改
+    dimensions: 512
+  # 多模态图文理解的总开关，当前免费模型不支持，默认关了就行
+  vision:
+    enabled: false
+  # RAG检索增强生成的核心参数，调这些就能改检索效果
+  rag:
+    # 每次检索从向量库拿最相关的前N段文档，默认4段刚好，太多会把上下文撑爆
+    top-k: 4
+    # 相似度过滤阈值，0就是不过滤所有结果都给大模型，演示场景不用改
+    similarity-threshold: 0.0
+    # 文档导入的时候切分的单块最大字符数，300字刚好是一段完整的语义单元
+    chunk-size: 300
+    # 最小分块大小，避免切出来只有几个字的无效碎块
+    min-chunk-size-chars: 80
+    # 提问重写开关：开了会额外调用一次大模型优化用户的问题，会多花一次接口钱，演示关了就行
+    rewrite-query-enabled: false
+    # 自动给文档生成关键词元数据开关，演示场景没用，关了
+    enrich-keywords: false
+    # 本地向量库存在哪个文件里，不用改
+    store-file: data/vector-store.json
+  # MCP客户端的默认连接地址，就是连自己本身的服务，不用改
+  mcp:
+    default-base-url: http://localhost:8080
+  # 自动运行器开关：开了项目启动就自动跑示例逻辑，默认关了自己手动测接口更方便
+  runner:
+    enabled: true
+
+# 日志配置
+logging:
+  level:
+    # 你自己写的业务代码的日志级别
+    com.xue.demo: INFO
+    # Spring AI框架的日志：要是调不通接口、看不对请求，把这里改成DEBUG就能看到完整的请求/响应内容
+    org.springframework.ai: INFO
