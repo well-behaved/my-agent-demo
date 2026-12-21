@@ -8,6 +8,11 @@ vi.mock('../api/assistant', () => ({
   clearConversation: vi.fn()
 }))
 
+// 【TS 说明】vi.mocked(...) 告诉 TypeScript「这其实是一个被 mock 的函数」，
+// 这样才能在上面调用 .mockImplementation / .mockRejectedValue 等方法。
+const mockedStreamAssistant = vi.mocked(streamAssistant)
+const mockedClearConversation = vi.mocked(clearConversation)
+
 describe('useChat', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -18,13 +23,13 @@ describe('useChat', () => {
     chat.input.value = '   '
     await chat.send()
     expect(chat.messages.value).toHaveLength(0)
-    expect(streamAssistant).not.toHaveBeenCalled()
+    expect(mockedStreamAssistant).not.toHaveBeenCalled()
   })
 
   it('发送后追加用户与机器人消息，并流式拼接内容', async () => {
-    streamAssistant.mockImplementation(async (payload, { onData }) => {
-      onData('你好')
-      onData('，世界')
+    mockedStreamAssistant.mockImplementation(async (_payload, { onData } = {}) => {
+      onData?.('你好')
+      onData?.('，世界')
     })
     const chat = useChat()
     chat.input.value = 'hi'
@@ -40,7 +45,7 @@ describe('useChat', () => {
   })
 
   it('中止时保留内容并标注已停止', async () => {
-    streamAssistant.mockImplementation(async () => {
+    mockedStreamAssistant.mockImplementation(async () => {
       const err = new Error('aborted')
       err.name = 'AbortError'
       throw err
@@ -54,7 +59,7 @@ describe('useChat', () => {
   })
 
   it('请求失败时给出可读错误提示', async () => {
-    streamAssistant.mockRejectedValue(new Error('HTTP 500'))
+    mockedStreamAssistant.mockRejectedValue(new Error('HTTP 500'))
     const chat = useChat()
     chat.input.value = 'hi'
     await chat.send()
@@ -64,13 +69,13 @@ describe('useChat', () => {
   })
 
   it('clearChat 清空消息并调用后端', async () => {
-    clearConversation.mockResolvedValue()
+    mockedClearConversation.mockResolvedValue(undefined)
     const chat = useChat()
     chat.messages.value.push({ id: 1, role: 'user', content: 'x', streaming: false })
     await chat.clearChat()
 
     expect(chat.messages.value).toHaveLength(0)
-    expect(clearConversation).toHaveBeenCalled()
+    expect(mockedClearConversation).toHaveBeenCalled()
   })
 
   it('会话 ID 为空时归一化为 default 并清空消息', () => {

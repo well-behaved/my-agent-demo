@@ -1,0 +1,22 @@
+{
+  // ==========================================================================
+  // TypeScript 编译配置 tsconfig.json
+  // --------------------------------------------------------------------------
+  // 【小白必读】这个文件告诉 TypeScript「怎么检查代码、认哪些文件」。
+  // extends：继承官方 @vue/tsconfig 的推荐配置（已开好 Vue/Vite 需要的选项）。
+  // include：告诉 TS 要检查哪些文件（源码、.vue 组件、Vite 配置）。
+  // ==========================================================================
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "include": [
+    "src/**/*.ts", // 所有 TypeScript 源码
+    "src/**/*.d.ts", // 类型声明文件
+    "src/**/*.tsx",
+    "src/**/*.vue", // Vue 单文件组件（<script lang="ts"> 部分）
+    "vite.config.ts", // 构建配置也纳入检查
+    "vitest.config.ts" // 测试配置也纳入检查
+  ],
+  "compilerOptions": {
+    // 允许使用 Node 的全局类型（vite.config 里会用到 path 等）
+    "types": ["node"]
+  }
+}

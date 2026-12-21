@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 // ============================================================================
 // 首页 HomeView
 // ----------------------------------------------------------------------------
@@ -8,10 +8,19 @@
 
 import { RouterLink } from 'vue-router'
 
-// 功能入口：
-//   to   → 站内路由（用 RouterLink）
-//   href → 外部/后端页面（用普通 <a>，新标签打开）
-const features = [
+// 功能入口的类型：
+//   to   → 站内路由（用 RouterLink），可选
+//   href → 外部/后端页面（用普通 <a>，新标签打开），可选
+interface Feature {
+  icon: string
+  title: string
+  desc: string
+  to?: string
+  href?: string
+}
+
+// 功能入口数据
+const features: Feature[] = [
   {
     icon: '💬',
     title: '综合助手',
@@ -38,7 +47,8 @@ const features = [
     <!-- 功能入口卡片：有 to 用 RouterLink，否则用普通链接 -->
     <div class="cards">
       <template v-for="f in features" :key="f.title">
-        <RouterLink v-if="f.to" :to="f.to" class="card">
+        <!-- f.to! 里的 ! 表示「这里 f.to 一定有值」：因为上面 v-if 已经判断过 f.to 为真 -->
+        <RouterLink v-if="f.to" :to="f.to!" class="card">
           <span class="card-icon">{{ f.icon }}</span>
           <h3>{{ f.title }}</h3>
           <p>{{ f.desc }}</p>

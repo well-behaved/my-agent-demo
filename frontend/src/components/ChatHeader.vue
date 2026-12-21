@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 // ============================================================================
 // 顶部工具条组件 ChatHeader
 // ----------------------------------------------------------------------------
@@ -9,20 +9,35 @@
 //       这里只保留聊天页专属的控件（会话 ID / RAG / 清空）。
 // ============================================================================
 
-// 接收父组件传入的数据：
+// 接收父组件传入的数据（用 TS 类型声明 props，比对象写法更直观、可检查）：
 //   conversationId：当前会话 ID（配合 v-model:conversation-id 使用）
 //   useRag：RAG 是否开启
-defineProps({
-  conversationId: { type: String, required: true },
-  useRag: { type: Boolean, default: false }
-})
+// 【TS 说明】withDefaults 给可选 props 指定默认值（useRag 默认 false）。
+withDefaults(
+  defineProps<{
+    conversationId: string
+    useRag?: boolean
+  }>(),
+  { useRag: false }
+)
 
-// 声明本组件会抛出的事件：
+// 声明本组件会抛出的事件（中括号里是「参数列表」的类型）：
 //   update:conversationId → 配合 v-model:conversation-id，输入时同步给父组件
 //   toggle-rag            → 点击 RAG 开关
 //   clear                 → 点击清空
 //   change                → 会话 ID 输入框失焦/回车（父组件据此清空消息）
-const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'change'])
+const emit = defineEmits<{
+  'update:conversationId': [value: string]
+  'toggle-rag': []
+  clear: []
+  change: []
+}>()
+
+// 输入框输入时：把最新文字通过 update:conversationId 同步给父组件。
+// 【TS 说明】e.target 类型是 EventTarget，需要断言成 HTMLInputElement 才能读 .value。
+function onConversationInput(e: Event) {
+  emit('update:conversationId', (e.target as HTMLInputElement).value)
+}
 </script>
 
 <template>
@@ -35,7 +50,7 @@ const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'chang
         <input
           type="text"
           :value="conversationId"
-          @input="emit('update:conversationId', $event.target.value)"
+          @input="onConversationInput"
           @change="emit('change')"
         />
       </label>

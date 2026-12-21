@@ -5,18 +5,38 @@
 // 特点：只管理数据和业务逻辑，不直接操作 DOM（滚动、聚焦交给组件）。
 // 这样逻辑可以单独测试，也能被别的页面复用。
 //
-// 返回的 ref 在模板里会自动解包；在 JS 里要用 .value 读写。
+// 返回的 ref 在模板里会自动解包；在 TS / JS 里要用 .value 读写。
+//
+// 【TS 说明】
+//   - 用 type 定义「角色只能是 user 或 bot」，写错字符串会立刻报错。
+//   - 用 interface 定义「一条消息」包含哪些字段。
+//   - ref<T>() 尖括号里的 T 就是这个 ref 里装的数据类型。
 // ============================================================================
 
 import { ref, reactive } from 'vue'
 import { streamAssistant, clearConversation } from '../api/assistant'
+
+/** 消息角色：只允许 'user'（用户）或 'bot'（机器人）。 */
+export type ChatRole = 'user' | 'bot'
+
+/** 一条聊天消息。 */
+export interface ChatMessage {
+  /** 唯一 id（用作列表渲染的 key） */
+  id: number
+  /** 角色 */
+  role: ChatRole
+  /** 文本内容 */
+  content: string
+  /** 是否正在流式输出（true 时显示闪烁光标） */
+  streaming: boolean
+}
 
 // 自增序号，给每条消息一个唯一 id（用作 v-for 的 key，避免复用错乱）。
 let seq = 0
 
 export function useChat() {
   // ---- 响应式状态 -----------------------------------------------------------
-  const messages = ref([]) // 消息列表：[{ id, role, content, streaming }]
+  const messages = ref<ChatMessage[]>([]) // 消息列表
   const input = ref('') // 输入框内容
   const sending = ref(false) // 是否正在发送/接收（控制按钮「发送/停止」）
   const useRag = ref(false) // 是否开启 RAG（把知识库检索结果拼进上下文）
@@ -24,7 +44,7 @@ export function useChat() {
 
   // 当前请求的取消控制器（非响应式，普通变量即可）。
   // 每次发送时新建一个 AbortController，stop() 时调用 abort() 中断请求。
-  let controller = null
+  let controller: AbortController | null = null
 
   // ---- 内部工具 -------------------------------------------------------------
 
@@ -33,12 +53,12 @@ export function useChat() {
    * 用 reactive 包裹单条消息，是为了让「流式追加 content」时能触发视图更新
    * （如果只是普通对象，直接改 content 不会引起重新渲染）。
    *
-   * @param {'user'|'bot'} role 角色
-   * @param {string} content 初始内容
+   * @param role 角色
+   * @param content 初始内容
    * @returns 该消息的响应式对象（调用方可继续修改它的 content/streaming）
    */
-  function addMessage(role, content) {
-    const msg = reactive({ id: ++seq, role, content, streaming: false })
+  function addMessage(role: ChatRole, content: string): ChatMessage {
+    const msg = reactive<ChatMessage>({ id: ++seq, role, content, streaming: false })
     messages.value.push(msg)
     return msg
   }
@@ -103,12 +123,15 @@ export function useChat() {
         bot.content = '（无内容返回）'
       }
     } catch (err) {
-      if (err.name === 'AbortError') {
+      // 【TS 说明】catch 到的 err 类型是 unknown（未知），
+      // 必须先判断它是不是 Error，才能安全读取 .name / .message。
+      if (err instanceof Error && err.name === 'AbortError') {
         // 用户点了「停止」：保留已生成内容，并标注已停止
         bot.content = bot.content ? bot.content + '\n\n[已停止生成]' : '[已停止生成]'
       } else {
         // 其它错误（网络、429、500 等）：给出可读提示
-        bot.content = '请求失败: ' + err.message + '\n请确认服务已启动，且模型密钥已配置。'
+        const message = err instanceof Error ? err.message : String(err)
+        bot.content = '请求失败: ' + message + '\n请确认服务已启动，且模型密钥已配置。'
       }
     } finally {
       // 无论成功/失败/中断，都复位状态

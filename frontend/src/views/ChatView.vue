@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 // ============================================================================
 // 综合助手页面 ChatView
 // ----------------------------------------------------------------------------
@@ -36,10 +36,12 @@ const {
 } = useChat()
 
 // 拿到 ChatComposer 组件实例的引用，用于调用它暴露的 focus() 方法。
-const composerRef = ref(null)
+// 【TS 说明】InstanceType<typeof ChatComposer> 表示「ChatComposer 组件实例的类型」，
+// 这样 composerRef.value 上才有 focus() 方法可供调用和类型检查。
+const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 
 // 点击「推荐问题」时：把问题填进输入框，并在 DOM 更新后聚焦输入框。
-function applyTip(text) {
+function applyTip(text: string) {
   input.value = text
   // nextTick：等 Vue 把 input 的新值渲染到 textarea 之后再聚焦，
   // 否则可能聚焦到旧内容上。

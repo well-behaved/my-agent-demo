@@ -1,12 +1,16 @@
-import js from '@eslint/js'
+import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 import pluginVue from 'eslint-plugin-vue'
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting'
 import globals from 'globals'
 
-export default [
+// ESLint 扁平配置（Flat Config）
+// defineConfigWithVueTs：官方助手，帮你把「Vue 解析器 + TypeScript 解析器」正确接好，
+// 这样 <script lang="ts"> 和 .ts 文件都能被正确检查。
+export default defineConfigWithVueTs(
   {
     name: 'app/files-to-lint',
-    files: ['**/*.{js,mjs,jsx,vue}']
+    // 现在要检查 .ts / .vue（去掉原来的 .js、.jsx）
+    files: ['**/*.{ts,mts,tsx,vue}']
   },
   {
     name: 'app/files-to-ignore',
@@ -17,8 +21,10 @@ export default [
       '../src/main/resources/static/**'
     ]
   },
-  js.configs.recommended,
-  ...pluginVue.configs['flat/recommended'],
+  // Vue 官方推荐规则
+  pluginVue.configs['flat/essential'],
+  // TypeScript 官方推荐规则
+  vueTsConfigs.recommended,
   {
     name: 'app/language-options',
     languageOptions: {
@@ -37,4 +43,4 @@ export default [
   },
   // 关闭与 Prettier 冲突的格式类规则（必须放最后）
   skipFormatting
-]
+)

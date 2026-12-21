@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 // ============================================================================
 // 消息列表组件 ChatMessageList
 // ----------------------------------------------------------------------------
@@ -7,14 +7,18 @@
 // ============================================================================
 
 import { ref, watch, nextTick } from 'vue'
+// 【TS 说明】import type 只引入「类型」，不会打包进最终代码。
+import type { ChatMessage } from '../composables/useChat'
 
 // messages：消息数组（来自父组件的 useChat）
-const props = defineProps({
-  messages: { type: Array, required: true }
-})
+const props = defineProps<{
+  messages: ChatMessage[]
+}>()
 
 // 点击推荐问题时通知父组件（父组件负责填入输入框并聚焦）
-const emit = defineEmits(['apply-tip'])
+const emit = defineEmits<{
+  'apply-tip': [tip: string]
+}>()
 
 // 空状态时展示的推荐问题（点击后填入输入框）
 const tips = [
@@ -24,8 +28,9 @@ const tips = [
   'Spring AI 的聊天记忆是什么？'
 ]
 
-// 指向滚动容器，用于控制滚动位置
-const chatEl = ref(null)
+// 指向滚动容器，用于控制滚动位置。
+// 【TS 说明】ref<HTMLElement | null> 表示它装的是「一个 DOM 元素或空」。
+const chatEl = ref<HTMLElement | null>(null)
 
 /** 滚动到底部（等 DOM 更新后再滚，保证拿到最新高度）。 */
 function scrollBottom() {

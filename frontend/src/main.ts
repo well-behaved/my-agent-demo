@@ -5,8 +5,10 @@
 //   1. 从 vue 引入 createApp（创建应用实例）
 //   2. 引入根组件 App.vue
 //   3. 引入路由实例 router（vue-router）
-//   4. 引入全局样式 styles.css
+//   4. 引入全局样式 index.css
 // 最后把根组件挂载到 index.html 里的 <div id="app"> 上。
+//
+// 【TS 说明】文件后缀从 .js 变成 .ts，其余写法完全一样。
 // ============================================================================
 
 import { createApp } from 'vue'

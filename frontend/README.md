@@ -1,4 +1,4 @@
-# 前端工程（Vue 3 + Vite）
+# 前端工程（Vue 3 + Vite + TypeScript）
 
 综合助手 SPA。源码在本目录，构建产物直接输出到后端静态资源目录
 `src/main/resources/static/`，由 Spring Boot 作为首页 `/` 提供。
@@ -8,25 +8,27 @@
 ```
 frontend/
 ├─ index.html              # Vite 入口（#app 挂载点）
-├─ vite.config.js          # 构建输出到 ../src/main/resources/static
-├─ vitest.config.js        # 单元测试配置
-├─ eslint.config.js        # ESLint（flat config）
+├─ tsconfig.json           # TypeScript 编译配置
+├─ vite.config.ts          # 构建输出到 ../src/main/resources/static
+├─ vitest.config.ts        # 单元测试配置
+├─ eslint.config.js        # ESLint（flat config + TypeScript）
 ├─ .prettierrc.json        # Prettier 格式化规则
 ├─ .editorconfig           # 编辑器统一缩进/换行
 ├─ package.json
 └─ src/
-   ├─ main.js              # 创建应用、挂载、引入全局基础样式
+   ├─ main.ts              # 创建应用、挂载、引入全局基础样式
+   ├─ env.d.ts             # 类型声明入口（引入 Vite 全局类型）
    ├─ App.vue              # 根组件：仅渲染 <RouterView/>
    ├─ assets/
    │  └─ styles/           # 全局样式分层（tokens/reset/base/utilities + index 入口）
    ├─ api/
-   │  ├─ assistant.js      # 后端接口层（SSE 流式对话 / 清空记忆）
-   │  └─ assistant.test.js # parseEvent 单测
+   │  ├─ assistant.ts      # 后端接口层（SSE 流式对话 / 清空记忆）
+   │  └─ assistant.test.ts # parseEvent 单测
    ├─ composables/
-   │  ├─ useChat.js        # 聊天状态与业务逻辑（与 DOM 解耦）
-   │  └─ useChat.test.js   # 聊天状态机单测
+   │  ├─ useChat.ts        # 聊天状态与业务逻辑（与 DOM 解耦）
+   │  └─ useChat.test.ts   # 聊天状态机单测
    ├─ router/
-   │  └─ index.js          # 路由表（hash 模式）
+   │  └─ index.ts          # 路由表（hash 模式）
    ├─ layouts/
    │  └─ DefaultLayout.vue # 共享布局：顶部导航 + <RouterView/>
    ├─ views/
@@ -48,7 +50,7 @@ frontend/
 
 ## 样式约定
 
-全局样式按「分层」组织在 `assets/styles/`，由 `index.css` 统一聚合（`main.js` 只引入它）：
+全局样式按「分层」组织在 `assets/styles/`，由 `index.css` 统一聚合（`main.ts` 只引入它）：
 
 ```
 assets/styles/
@@ -80,11 +82,12 @@ npm run lint         # ESLint 检查（--max-warnings 0，CI 可用）
 npm run lint:fix     # 自动修复
 npm run format       # Prettier 格式化
 npm run format:check # 仅检查格式（CI 可用）
+npm run type-check   # TypeScript 类型检查（vue-tsc --noEmit）
 npm run test         # Vitest 单元测试（run 模式）
 npm run test:watch   # 监听模式
 ```
 
-建议在提交前 / CI 中依次执行 `format:check` → `lint` → `test` → `build`。
+建议在提交前 / CI 中依次执行 `format:check` → `lint` → `type-check` → `test` → `build`。
 
 ## 构建
 

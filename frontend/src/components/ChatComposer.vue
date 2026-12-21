@@ -1,4 +1,4 @@
-<script setup>
+<script setup lang="ts">
 // ============================================================================
 // 输入区组件 ChatComposer
 // ----------------------------------------------------------------------------
@@ -14,17 +14,27 @@ import { ref } from 'vue'
 
 // modelValue：输入内容（配合 v-model）
 // sending：是否正在发送（决定按钮显示「发送」还是「停止」）
-defineProps({
-  modelValue: { type: String, default: '' },
-  sending: { type: Boolean, default: false }
-})
+// 【TS 说明】withDefaults 用来给可选 props 指定默认值，
+// 等价于原来对象写法里的 default（modelValue 默认空串、sending 默认 false）。
+withDefaults(
+  defineProps<{
+    modelValue?: string
+    sending?: boolean
+  }>(),
+  { modelValue: '', sending: false }
+)
 
 // update:modelValue → 输入时同步给父组件
 // send / stop       → 点击按钮或回车时触发
-const emit = defineEmits(['update:modelValue', 'send', 'stop'])
+const emit = defineEmits<{
+  'update:modelValue': [value: string]
+  send: []
+  stop: []
+}>()
 
-// 指向 textarea，用于自动增高和聚焦
-const inputEl = ref(null)
+// 指向 textarea，用于自动增高和聚焦。
+// 【TS 说明】明确告诉 TS 这是「一个 textarea 元素或空」。
+const inputEl = ref<HTMLTextAreaElement | null>(null)
 
 /** 根据内容自动调整 textarea 高度（先重置再按 scrollHeight 设置，最高 160px）。 */
 function resizeInput() {
@@ -35,8 +45,9 @@ function resizeInput() {
 }
 
 /** 输入事件：同步内容给父组件，并触发自动增高。 */
-function onInput(e) {
-  emit('update:modelValue', e.target.value)
+function onInput(e: Event) {
+  // 【TS 说明】e.target 是 EventTarget，断言成 HTMLTextAreaElement 才能读 .value。
+  emit('update:modelValue', (e.target as HTMLTextAreaElement).value)
   resizeInput()
 }
 

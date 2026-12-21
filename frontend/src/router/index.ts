@@ -13,14 +13,19 @@
 //   刷新、深链接都能正常工作，无需改后端。
 //   以后若要改成 history 模式，只需换成 createWebHistory 并在后端加一条
 //   SPA 回退转发即可。
+//
+// 【TS 说明】import type 表示「只引入类型、不引入运行时代码」，
+//   因为开启了 verbatimModuleSyntax，纯类型必须用 import type 引入。
 // ============================================================================
 
 import { createRouter, createWebHashHistory } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router' // 路由配置的类型
 import DefaultLayout from '../layouts/DefaultLayout.vue'
 import HomeView from '../views/HomeView.vue'
 import ChatView from '../views/ChatView.vue'
 
-const routes = [
+// routes 声明为 RouteRecordRaw[]，TS 会帮我们检查每个路由字段是否写对。
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: DefaultLayout, // 共享布局：导航栏 + 内容区
@@ -55,7 +60,9 @@ const router = createRouter({
 // 路由切换时同步浏览器标签页标题（便于辨识当前页面）
 router.afterEach((to) => {
   const base = 'Spring AI Demo'
-  document.title = to.meta.title ? `${to.meta.title} · ${base}` : base
+  // 【TS 说明】to.meta 的字段默认是 unknown，这里断言成 string | undefined 才能安全使用。
+  const title = to.meta.title as string | undefined
+  document.title = title ? `${title} · ${base}` : base
 })
 
 export default router

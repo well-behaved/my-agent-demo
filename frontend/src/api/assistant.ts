@@ -7,10 +7,37 @@
 // 对应后端：
 //   POST   /api/assistant/stream   → AssistantController（SSE 流式对话）
 //   DELETE /api/memory/{id}        → MemoryController（清空会话记忆）
+//
+// 【TS 说明】下面用 interface 把「参数长什么样」写清楚。
+//   这样调用时如果少传字段、字段类型写错，编辑器会立刻报错，不用等运行时才发现。
 // ============================================================================
 
 const STREAM_URL = '/api/assistant/stream'
 const MEMORY_URL = '/api/memory'
+
+/** 流式对话的请求体。 */
+export interface AssistantPayload {
+  /** 会话 ID（用于隔离多轮记忆） */
+  conversationId: string
+  /** 用户这次发送的文本 */
+  message: string
+  /** 是否开启 RAG（把知识库检索结果拼进上下文） */
+  useRag: boolean
+}
+
+/** streamAssistant 的可选参数。 */
+export interface StreamOptions {
+  /** 用于「停止生成」的取消信号 */
+  signal?: AbortSignal
+  /** 每解析出一段文本就回调一次 */
+  onData?: (text: string) => void
+}
+
+/** clearConversation 的可选参数。 */
+export interface ClearOptions {
+  /** 请求超时毫秒数（默认 10s） */
+  timeout?: number
+}
 
 /**
  * 解析单个 SSE 事件块，提取所有 `data:` 行并拼接成文本。
@@ -22,10 +49,10 @@ const MEMORY_URL = '/api/memory'
  * 后端用 Flux<String> + text/event-stream 输出，每个片段会被包成一行 `data:xxx`。
  * 这里把多行 data 拼起来，还原成这一小段文本。
  *
- * @param {string} raw 一个完整事件块的原始文本（不含结尾的 \n\n）
- * @returns {string} 拼接后的文本
+ * @param raw 一个完整事件块的原始文本（不含结尾的 \n\n）
+ * @returns 拼接后的文本
  */
-export function parseEvent(raw) {
+export function parseEvent(raw: string): string {
   return raw
     .split('\n') // 按行拆开
     .filter((line) => line.startsWith('data:')) // 只保留 data: 行
@@ -40,13 +67,15 @@ export function parseEvent(raw) {
  *   EventSource 只支持 GET，而这里需要 POST 一段 JSON（会话ID/消息/是否RAG），
  *   所以用 fetch + ReadableStream 手动读取响应流，再自己按 SSE 规则切分。
  *
- * @param {{conversationId:string, message:string, useRag:boolean}} payload 请求体
- * @param {{signal?:AbortSignal, onData?:(text:string)=>void}} options
- *        signal：用于「停止生成」（abort 会中断 fetch）
- *        onData：每解析出一段文本就回调一次，调用方据此增量追加到气泡里
- * @returns {Promise<void>} 流结束（或被中断）后 resolve
+ * @param payload 请求体
+ * @param options signal：用于「停止生成」（abort 会中断 fetch）
+ *                onData：每解析出一段文本就回调一次，调用方据此增量追加到气泡里
+ * @returns 流结束（或被中断）后 resolve
  */
-export async function streamAssistant(payload, { signal, onData } = {}) {
+export async function streamAssistant(
+  payload: AssistantPayload,
+  { signal, onData }: StreamOptions = {}
+): Promise<void> {
   const resp = await fetch(STREAM_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -72,7 +101,7 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
     buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
 
     // 缓冲区里可能包含多个完整事件块（以 \n\n 分隔），逐个取出处理。
-    let idx
+    let idx: number
     while ((idx = buffer.indexOf('\n\n')) >= 0) {
       const text = parseEvent(buffer.slice(0, idx))
       if (text) onData?.(text) // 有内容才回调
@@ -91,10 +120,13 @@ export async function streamAssistant(payload, { signal, onData } = {}) {
  * 清空指定会话在服务端的记忆。
  * 注意：即使这里失败，调用方通常也会照常清空本地界面（见 useChat.clearChat）。
  *
- * @param {string} conversationId 会话 ID
- * @param {{timeout?:number}} [options] timeout：请求超时毫秒数（默认 10s），避免后端无响应时一直挂起
+ * @param conversationId 会话 ID
+ * @param options timeout：请求超时毫秒数（默认 10s），避免后端无响应时一直挂起
  */
-export async function clearConversation(conversationId, { timeout = 10000 } = {}) {
+export async function clearConversation(
+  conversationId: string,
+  { timeout = 10000 }: ClearOptions = {}
+): Promise<void> {
   // AbortSignal.timeout 在现代浏览器 / Node 18+ 均可用；不支持时退化为无超时。
   const signal =
     typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
