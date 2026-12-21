@@ -56,26 +56,32 @@ const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'chang
 </template>
 
 <style scoped>
+/* ==========================================================================
+   顶部工具条样式（scoped：只作用于本组件）
+   ========================================================================== */
+
+/* 工具条容器：横向排列控件，窄屏自动换行 */
 .chat-header {
   display: flex;
-  align-items: center;
-  gap: 14px;
+  align-items: center; /* 垂直居中 */
+  gap: 14px; /* 子元素间距 */
   padding: 14px 22px;
   border-bottom: 1px solid var(--line);
-  background: rgba(15, 17, 23, 0.75);
-  backdrop-filter: blur(8px);
+  background: rgba(15, 17, 23, 0.75); /* 半透明深色背景 */
+  backdrop-filter: blur(8px); /* 毛玻璃模糊效果 */
   flex-wrap: wrap; /* 窄屏换行 */
 }
 
-/* 右侧控件组：靠右对齐 */
+/* 控件组：靠右对齐 */
 .controls {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-left: auto;
+  margin-left: auto; /* 推到最右边 */
   flex-wrap: wrap;
 }
 
+/* 「会话 ID」标签（文字 + 输入框） */
 .controls label {
   font-size: 12px;
   color: var(--muted);
@@ -84,17 +90,19 @@ const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'chang
   gap: 6px;
 }
 
+/* 会话 ID 输入框 */
 .controls input[type='text'] {
   background: var(--panel2);
   border: 1px solid var(--line);
   color: var(--text);
-  border-radius: 8px;
-  padding: 6px 10px;
+  border-radius: 8px; /* 圆角 */
+  padding: 6px 10px; /* 上下 6px、左右 10px 的内边距 */
   font-size: 12.5px;
   width: 150px;
-  outline: none;
+  outline: none; /* 去掉浏览器默认的聚焦外框，下面自己写聚焦样式 */
 }
 
+/* 输入框获得焦点（正在输入）时，边框变亮 */
 .controls input[type='text']:focus {
   border-color: var(--accent-strong);
 }
@@ -104,18 +112,18 @@ const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'chang
   border: 1px solid var(--line);
   background: var(--panel2);
   color: var(--muted);
-  border-radius: 20px;
+  border-radius: 20px; /* 大圆角 = 胶囊形状 */
   padding: 5px 12px;
   font-size: 12px;
-  cursor: pointer;
-  user-select: none;
+  cursor: pointer; /* 鼠标移上去变成「小手」，暗示可点击 */
+  user-select: none; /* 禁止选中文字，点起来更像按钮 */
 }
 
-/* RAG 开启态：绿色高亮 */
+/* RAG 开启状态：绿色高亮 */
 .pill.on {
-  border-color: rgba(62, 207, 142, 0.5);
+  border-color: rgba(62, 207, 142, 0.5); /* 半透明绿色边框 */
   color: var(--green);
-  background: rgba(62, 207, 142, 0.08);
+  background: rgba(62, 207, 142, 0.08); /* 很淡的绿色底色 */
 }
 
 /* 普通按钮（清空） */
@@ -129,6 +137,7 @@ const emit = defineEmits(['update:conversationId', 'toggle-rag', 'clear', 'chang
   cursor: pointer;
 }
 
+/* 悬停时边框变亮 */
 .btn:hover {
   border-color: var(--accent-strong);
 }

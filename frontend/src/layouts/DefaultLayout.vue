@@ -33,46 +33,50 @@ import { RouterLink, RouterView } from 'vue-router'
 </template>
 
 <style scoped>
-/* 布局根容器：纵向铺满，min-height:0 让内部滚动生效 */
+/* ==========================================================================
+   布局层样式（scoped：只作用于本组件）
+   ========================================================================== */
+
+/* 布局根容器：整页竖向铺满 */
 .layout {
   display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  flex-direction: column; /* 竖向：导航栏在上，内容区在下 */
+  flex: 1; /* 占满整屏剩余高度 */
+  min-height: 0; /* 让内部可滚动区域正常工作 */
 }
 
-/* 顶部导航栏：吸顶，品牌 + 站内链接 + API 文档 */
+/* 顶部导航栏：滚动时「吸附」在顶部 */
 .topnav {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 12px 22px;
-  border-bottom: 1px solid var(--line);
-  background: rgba(15, 17, 23, 0.75);
-  backdrop-filter: blur(8px);
-  position: sticky;
-  top: 0;
-  z-index: 6;
-  flex-wrap: wrap;
+  display: flex; /* 横向弹性布局 */
+  align-items: center; /* 子元素垂直居中 */
+  gap: 20px; /* 子元素之间间隔 20px */
+  padding: 12px 22px; /* 内边距：上下 12px、左右 22px */
+  border-bottom: 1px solid var(--line); /* 底部一条分割线 */
+  background: rgba(15, 17, 23, 0.75); /* 半透明深色背景（0.75 是不透明度） */
+  backdrop-filter: blur(8px); /* 毛玻璃效果：把背后的内容模糊掉 */
+  position: sticky; /* 粘性定位：滚动到顶部时会固定住 */
+  top: 0; /* 固定在距顶部 0 的位置 */
+  z-index: 6; /* 层级调高，保证盖在下方内容之上 */
+  flex-wrap: wrap; /* 窄屏放不下时，子元素自动换行 */
 }
 
-/* 品牌：绿色小圆点 + 名称 */
+/* 品牌区：绿色小圆点 + 名称 */
 .brand {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 600; /* 字重加粗 */
   color: var(--text);
-  text-decoration: none;
+  text-decoration: none; /* 去掉链接下划线 */
 }
 
 .brand .dot {
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: 50%; /* 50% 圆角 = 把方块变成圆形 */
   background: var(--green);
-  box-shadow: 0 0 10px var(--green);
+  box-shadow: 0 0 10px var(--green); /* 外发光：0 0 10px 是模糊半径 */
 }
 
 /* 导航链接组：靠右 */
@@ -80,7 +84,7 @@ import { RouterLink, RouterView } from 'vue-router'
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-left: auto;
+  margin-left: auto; /* 左边设为 auto = 把整组推到最右边 */
   flex-wrap: wrap;
 }
 
@@ -89,19 +93,21 @@ import { RouterLink, RouterView } from 'vue-router'
   text-decoration: none;
   font-size: 13px;
   padding: 6px 2px;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2px solid transparent; /* 先留一条「透明」下边框占位，避免高亮时高度跳动 */
   transition:
     color 0.15s,
-    border-color 0.15s;
+    border-color 0.15s; /* 颜色变化带 0.15 秒过渡 */
 }
 
+/* :hover = 鼠标悬停时，文字变亮 */
 .navlinks a:hover {
   color: var(--text);
 }
 
-/* 当前路由高亮（vue-router 自动加的精确匹配类） */
+/* 当前所在页面对应的链接高亮。
+   router-link-exact-active 是 vue-router 在「精确匹配当前路由」时自动加上的类名。 */
 .navlinks a.router-link-exact-active {
   color: var(--text);
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--accent); /* 底部出现蓝色下划线 */
 }
 </style>

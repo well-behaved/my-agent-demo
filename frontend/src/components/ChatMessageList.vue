@@ -63,59 +63,68 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
 </template>
 
 <style scoped>
+/* ==========================================================================
+   消息列表样式（scoped：只作用于本组件）
+   ========================================================================== */
+
+/* 消息滚动区：占满中间区域，内容超出时可上下滚动 */
 .chat-messages {
-  flex: 1;
+  flex: 1; /* 占满中间剩余高度 */
   width: 100%;
-  max-width: var(--content-max-width);
+  max-width: var(--content-max-width); /* 最宽 880px，居中 */
   margin: 0 auto;
-  padding: 26px 18px 0;
+  padding: 26px 18px 0; /* 上 26、左右 18、下 0（底部由输入区负责留白） */
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  overflow-y: auto;
-  min-height: 0; /* 让内部滚动在 flex 布局下生效 */
+  flex-direction: column; /* 消息竖着一条条往下排 */
+  gap: 14px; /* 消息之间的间距 */
+  overflow-y: auto; /* 内容超出时出现竖向滚动条 */
+  min-height: 0; /* 让内部滚动在 flex 布局下生效（常见坑） */
 }
 
-/* 单条消息：头像 + 气泡，带淡入动画 */
+/* 单条消息：头像 + 气泡 */
 .msg {
-  display: flex;
+  display: flex; /* 头像和气泡横向排 */
   gap: 10px;
-  align-items: flex-start;
-  animation: fade 0.2s ease;
+  align-items: flex-start; /* 顶部对齐 */
+  animation: fade 0.2s ease; /* 出现时播放名为 fade 的动画，持续 0.2 秒 */
 }
 
+/* @keyframes 定义一段动画的「关键帧」：
+   from（起始）半透明并略微下移 → to（结束）完全不透明、回到原位。
+   配合上面 .msg 的 animation 使用，新消息就会「淡入」出现。 */
 @keyframes fade {
   from {
-    opacity: 0;
-    transform: translateY(4px);
+    opacity: 0; /* 完全透明 */
+    transform: translateY(4px); /* 向下偏 4px */
   }
   to {
-    opacity: 1;
-    transform: none;
+    opacity: 1; /* 完全不透明 */
+    transform: none; /* 回到正常位置 */
   }
 }
 
+/* 头像方块 */
 .avatar {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  flex: none;
+  border-radius: 9px; /* 圆角 */
+  flex: none; /* 固定大小，不参与伸缩 */
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: center; /* 让里面的 emoji 水平居中 */
+  justify-content: center; /* 垂直居中 */
   font-size: 15px;
 }
 
 /* 用户 / 机器人头像用不同渐变区分 */
 .msg.user .avatar {
-  background: linear-gradient(135deg, #3b5bd0, #5b8cff);
+  background: linear-gradient(135deg, #3b5bd0, #5b8cff); /* 135° 方向的线性渐变（蓝） */
 }
 
 .msg.bot .avatar {
-  background: linear-gradient(135deg, #1f5c45, #3ecf8e);
+  background: linear-gradient(135deg, #1f5c45, #3ecf8e); /* 绿 */
 }
 
-/* 气泡：保留换行、长词换行 */
+/* 消息气泡 */
 .bubble {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -123,64 +132,69 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
   padding: 12px 15px;
   font-size: 14px;
   line-height: 1.75;
-  white-space: pre-wrap;
-  word-break: break-word;
+  white-space: pre-wrap; /* 保留文本里的换行，同时超长时自动换行 */
+  word-break: break-word; /* 超长的英文/链接也会强制换行，不会撑破气泡 */
   max-width: 100%;
 }
 
+/* 用户气泡用略微不同的蓝底，和机器人区分 */
 .msg.user .bubble {
   background: #1b2237;
   border-color: #2b3350;
 }
 
-/* 流式生成时的闪烁光标 */
+/* 流式生成时的「闪烁光标」（消息还在一个字一个字输出时显示） */
 .cursor {
-  display: inline-block;
+  display: inline-block; /* 既能设置宽高，又能跟文字排在一行 */
   width: 7px;
   height: 15px;
   background: var(--accent);
-  vertical-align: -2px;
+  vertical-align: -2px; /* 微调竖直位置，和文字对齐 */
   margin-left: 2px;
-  animation: blink 1s steps(2) infinite;
+  animation: blink 1s steps(2) infinite; /* 播放 blink 动画：每 1 秒循环一次 */
 }
 
+/* 闪烁动画：到一半时变透明，形成「一亮一灭」的光标效果 */
 @keyframes blink {
   50% {
     opacity: 0;
   }
 }
 
-/* 空状态 */
+/* 空状态（一条消息都还没有时）：整体居中 */
 .empty {
-  margin: auto;
+  margin: auto; /* 四周 auto，在 flex 容器里实现居中 */
   text-align: center;
   color: var(--muted);
   font-size: 13.5px;
   line-height: 2;
 }
 
+/* 空状态里加粗的关键词，用更亮的颜色 */
 .empty b {
   color: var(--text);
 }
 
-/* 推荐问题 */
+/* 推荐问题：一组小胶囊，自动换行并居中 */
 .tips {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap; /* 放不下就换行 */
   gap: 8px;
-  justify-content: center;
+  justify-content: center; /* 水平居中 */
   margin-top: 14px;
 }
 
+/* 单个推荐问题胶囊 */
 .tip {
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 20px;
+  border-radius: 20px; /* 胶囊圆角 */
   padding: 6px 13px;
   font-size: 12.5px;
-  cursor: pointer;
+  cursor: pointer; /* 鼠标变小手，提示可点击 */
 }
 
+/* 悬停时边框和文字变蓝 */
 .tip:hover {
   border-color: var(--accent-strong);
   color: var(--accent);

@@ -78,65 +78,73 @@ defineExpose({ focus })
 </template>
 
 <style scoped>
+/* ==========================================================================
+   输入区样式（scoped：只作用于本组件）
+   ========================================================================== */
+
+/* 底部输入区整体：居中、限制最大宽度 */
 .chat-composer {
-  padding: 14px 18px 22px;
+  padding: 14px 18px 22px; /* 上 14、左右 18、下 22 */
   width: 100%;
   max-width: var(--content-max-width);
-  margin: 0 auto;
+  margin: 0 auto; /* 水平居中 */
 }
 
-/* 输入条：输入框 + 发送按钮 */
+/* 输入条：一个圆角盒子，里面装着输入框 + 发送按钮 */
 .inputbar {
   display: flex;
   gap: 10px;
-  align-items: flex-end;
+  align-items: flex-end; /* 底部对齐（输入框变高时按钮仍贴底） */
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 10px;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); /* 投影：向下 8px、模糊 30px，做出浮起感 */
 }
 
+/* 多行输入框 */
 .inputbar textarea {
-  flex: 1;
-  resize: none;
-  border: none;
-  background: transparent;
+  flex: 1; /* 占满按钮左边的剩余空间 */
+  resize: none; /* 禁止用户手动拖动改变大小（由脚本自动增高） */
+  border: none; /* 去掉默认边框，融入外面的圆角盒子 */
+  background: transparent; /* 背景透明 */
   color: var(--text);
-  font: inherit;
+  font: inherit; /* 继承全局字体设置 */
   font-size: 14px;
   line-height: 1.6;
-  outline: none;
-  max-height: 160px;
+  outline: none; /* 去掉默认聚焦外框 */
+  max-height: 160px; /* 最高 160px，超过就内部滚动 */
   min-height: 24px;
   padding: 6px 8px;
 }
 
+/* ::placeholder 是输入框「占位提示文字」的样式 */
 .inputbar textarea::placeholder {
   color: #6b7385;
 }
 
-/* 发送按钮（渐变）；发送中切换为 .stop 红色 */
+/* 发送按钮：渐变色背景 */
 .send {
-  background: linear-gradient(135deg, #4b7bff, #7c5cff);
+  background: linear-gradient(135deg, #4b7bff, #7c5cff); /* 蓝到紫的线性渐变 */
   border: none;
-  color: #fff;
-  font-weight: 600;
+  color: #fff; /* 白字 */
+  font-weight: 600; /* 加粗 */
   border-radius: 10px;
   padding: 10px 18px;
   font-size: 13.5px;
   cursor: pointer;
 }
 
+/* 发送中状态：按钮变成「停止」，换成红色渐变 */
 .send.stop {
   background: linear-gradient(135deg, #9a3b5a, #c2557a);
 }
 
-/* 底部提示文字 */
+/* 底部一行小提示文字 */
 .hint {
   color: #6b7385;
   font-size: 11.5px;
-  text-align: center;
+  text-align: center; /* 居中 */
   margin-top: 8px;
 }
 </style>

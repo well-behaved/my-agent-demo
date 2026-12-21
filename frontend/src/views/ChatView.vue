@@ -80,11 +80,13 @@ watch(sending, (now, prev) => {
 </template>
 
 <style scoped>
-/* 聊天页容器：纵向铺满，内部 header/main/footer 各自布局 */
+/* 聊天页容器：用「竖向 flex」把页面分成上、中、下三段
+   （顶部工具条 ChatHeader / 中间消息区 ChatMessageList / 底部输入区 ChatComposer）。
+   每段自己再单独布局，互不干扰。 */
 .chat-view {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  display: flex; /* 弹性布局 */
+  flex-direction: column; /* 竖向排列 */
+  flex: 1; /* 占满布局剩下的高度 */
+  min-height: 0; /* 允许中间消息区内部滚动（flex 的常见坑，必须写） */
 }
 </style>

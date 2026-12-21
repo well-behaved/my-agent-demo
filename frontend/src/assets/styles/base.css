@@ -1,22 +1,32 @@
 /* ==========================================================================
-   全局基础 base.css
+   全局基础 base.css —— 整个页面的「地基」：整体排版与根容器布局
    --------------------------------------------------------------------------
-   应用级排版与根容器布局（依赖 tokens.css 的变量）。
+   这里用到的 var(--xxx) 都来自 tokens.css 定义的变量。
    ========================================================================== */
+
 body {
-  margin: 0;
+  margin: 0; /* 去掉浏览器默认的外边距（默认四周约有 8px 空白） */
+  /* background 这一行同时叠了两层背景：
+     1) radial-gradient(...)：从中心向外扩散的「圆形渐变」，在左上方铺一层淡淡的蓝色光晕；
+     2) var(--bg)：最底层是深色底色。
+     两层叠在一起，背景就有层次感，不死板。 */
   background:
     radial-gradient(900px 500px at 20% -10%, rgba(91, 140, 255, 0.15), transparent 60%), var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  display: flex;
-  flex-direction: column;
+  color: var(--text); /* 全局默认文字颜色 */
+  font-family: var(--font-sans); /* 全局默认字体 */
+  display: flex; /* 使用「弹性盒子」布局（flex），方便子元素自动铺满、对齐 */
+  flex-direction: column; /* 子元素按「竖着」排（从上到下） */
 }
 
-/* 应用根容器：纵向铺满，min-height:0 让内部滚动生效 */
+/* #app 是 <div id="app">，也就是 Vue 应用挂载的根容器。
+   下面这几行让它「竖向铺满整个屏幕」，并保证内容区可以自己滚动：
+   - display:flex + flex-direction:column：内部元素从上往下排；
+   - flex:1：占满父容器（body）剩下的所有高度；
+   - min-height:0：关键的一行！在 flex 布局里，如果不写它，
+     内部带 overflow:auto 的区域可能撑不出滚动条（这是 flex 的常见坑）。 */
 #app {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  flex: 1; /* 占满父容器的剩余空间 */
+  min-height: 0; /* 让内部可滚动区域正常滚动 */
 }
