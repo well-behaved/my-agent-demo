@@ -7,22 +7,30 @@
 // 新增页面时无需改动本文件，只要在 router 的 children 里加一条即可。
 // ============================================================================
 
-// RouterLink：站内跳转（不会整页刷新）
-// RouterView：渲染当前路由匹配到的页面组件
+// 【小白速记】
+// import：从别的文件/库里「拿东西进来用」。这里从 vue-router 拿两个组件：
+//   RouterLink：站内跳转链接（点击只切页面内容，不会整页刷新）
+//   RouterView：占位组件，把「当前地址对应的页面」渲染在这里
 import { RouterLink, RouterView } from 'vue-router'
 </script>
 
 <template>
+  <!-- <div class="layout">：class 是「样式类名」，样式在下面 <style> 里用 .layout 选中 -->
   <div class="layout">
-    <!-- 顶部导航：品牌 + 站内链接 + API 文档（新标签打开 Swagger UI） -->
+    <!-- <nav>：语义标签，表示「导航区域」（浏览器不强制它的样子，只是表达含义） -->
     <nav class="topnav">
-      <RouterLink to="/" class="brand"> <span class="dot"></span>Spring AI Demo </RouterLink>
+      <!-- RouterLink 的 to="/" 表示跳到首页 -->
+      <RouterLink to="/" class="brand">
+        <!-- <span class="dot"></span>：一个空的圆点（样式里做成绿色发光小点） -->
+        <span class="dot"></span>Spring AI Demo
+      </RouterLink>
 
       <div class="navlinks">
         <!-- router-link-exact-active 会在精确匹配时高亮当前项（见样式） -->
         <RouterLink to="/">首页</RouterLink>
         <RouterLink to="/chat">综合助手</RouterLink>
-        <!-- 非路由页面用普通 <a>，指向后端 springdoc 提供的 Swagger UI -->
+        <!-- 普通 <a>：跳转到「不是本应用页面」的地址（这里是后端 Swagger）。
+             target="_blank" 表示在新标签页打开；rel="noopener" 是安全设置。 -->
         <a href="/swagger-ui.html" target="_blank" rel="noopener">API 文档</a>
       </div>
     </nav>

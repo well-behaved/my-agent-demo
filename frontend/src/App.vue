@@ -5,11 +5,20 @@
 // 现在只做一件事：渲染路由出口 <RouterView/>。
 // 具体页面（首页 / 综合助手）由 router 决定，共享布局由 DefaultLayout 提供。
 // 这样 App.vue 保持极简，页面与布局解耦，便于扩展。
+//
+// 【小白必读】一个 .vue 文件通常分三块：
+//   <script setup>  —— 写逻辑（数据、函数、import）
+//   <template>      —— 写页面长什么样（HTML 结构）
+//   <style scoped>  —— 写样式（scoped 表示只影响本组件）
+// 本组件没有样式，所以只有 script + template。
 // ============================================================================
 
+// RouterView 是 vue-router 提供的「占位组件」：
+// 当前地址匹配到哪个页面，它就把那个页面渲染在这里。
 import { RouterView } from 'vue-router'
 </script>
 
 <template>
+  <!-- 把「当前路由对应的页面」显示出来 -->
   <RouterView />
 </template>

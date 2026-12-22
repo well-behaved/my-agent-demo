@@ -1,12 +1,22 @@
 <!doctype html>
+<!-- html 是整个网页的最外层标签；lang="zh-CN" 声明页面语言为简体中文 -->
 <html lang="zh-CN">
+  <!-- head 里放「给浏览器看、不直接显示在页面上」的信息 -->
   <head>
+    <!-- 声明字符编码为 UTF-8，否则中文可能变成乱码 -->
     <meta charset="UTF-8" />
+    <!-- 让页面在手机等小屏幕上按设备宽度显示（响应式布局必备） -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- 浏览器标签页上显示的标题 -->
     <title>Spring AI Demo · 综合助手</title>
   </head>
+  <!-- body 里放「真正显示在页面上」的内容 -->
   <body>
+    <!-- #app 是 Vue 应用的挂载点：JS 会把整个应用渲染到这个 div 里。
+         v-cloak 让它在 Vue 加载完成前先隐藏，避免闪现未编译的模板。 -->
     <div id="app" v-cloak></div>
+    <!-- 引入前端入口脚本。type="module" 表示用 ES 模块方式加载（Vite 要求）。
+         路径是 /src/main.ts，Vite 会自动把 TypeScript 编译成浏览器能认的 JS。 -->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

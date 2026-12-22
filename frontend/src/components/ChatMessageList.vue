@@ -47,12 +47,16 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
 </script>
 
 <template>
+  <!-- ref="chatEl"：给这个 <main> 打「引用名」，JS 里可用 chatEl.value 拿到它，控制滚动 -->
   <main ref="chatEl" class="chat-messages">
     <!-- 空状态：没有任何消息时展示介绍 + 推荐问题 -->
+    <!-- v-if="messages.length === 0"：数组长度为 0（还没消息）时才显示 -->
     <div v-if="messages.length === 0" class="empty">
       这是一个同时具备 <b>多轮记忆</b>、<b>工具调用</b> 与 <b>RAG</b> 的助手。<br />
       试着问它天气、算术、时间，或者 Spring AI 相关问题。
       <div class="tips">
+        <!-- v-for：循环 tips 数组，每项叫 tip，生成一个推荐问题胶囊；
+             @click="emit('apply-tip', tip)"：点击时通知父组件「用户点了这条问题」。 -->
         <span v-for="tip in tips" :key="tip" class="tip" @click="emit('apply-tip', tip)">{{
           tip
         }}</span>
@@ -60,8 +64,11 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
     </div>
 
     <!-- 消息列表：role 决定样式（user/bot），streaming 时显示闪烁光标 -->
+    <!-- :class="msg.role"：把消息角色（user/bot）作为类名，样式里据此区分头像颜色 -->
     <div v-for="msg in messages" :key="msg.id" class="msg" :class="msg.role">
+      <!-- {{ msg.role === 'user' ? '🧑' : '🤖' }}：三元表达式，用户显示 🧑，机器人显示 🤖 -->
       <div class="avatar">{{ msg.role === 'user' ? '🧑' : '🤖' }}</div>
+      <!-- {{ msg.content }} 显示文字；v-if="msg.streaming" 正在输出时才显示闪烁光标 -->
       <div class="bubble">{{ msg.content }}<span v-if="msg.streaming" class="cursor"></span></div>
     </div>
   </main>

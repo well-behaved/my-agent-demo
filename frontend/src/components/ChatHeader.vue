@@ -41,10 +41,10 @@ function onConversationInput(e: Event) {
 </script>
 
 <template>
+  <!-- header：语义标签，表示「页头 / 工具条区域」 -->
   <header class="chat-header">
     <div class="controls">
-      <!-- 会话 ID：输入时实时同步（update:conversationId），
-           失焦/回车时抛 change，让父组件清空当前消息 -->
+      <!-- <label> 把「文字」和「输入框」包在一起，点文字也能聚焦输入框 -->
       <label
         >会话 ID
         <input
@@ -56,6 +56,7 @@ function onConversationInput(e: Event) {
       </label>
 
       <!-- RAG 开关：点击切换，开启时加 .on 高亮 -->
+      <!-- :class="{ on: useRag }" 是「按条件加类名」：useRag 为真时元素会带上 on 类 -->
       <span
         class="pill"
         :class="{ on: useRag }"

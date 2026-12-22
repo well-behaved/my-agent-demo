@@ -37,6 +37,7 @@ const features: Feature[] = [
 </script>
 
 <template>
+  <!-- section：语义标签，表示「页面中的一个区块」 -->
   <section class="home-view">
     <!-- 顶部简介 -->
     <div class="hero">
@@ -46,14 +47,20 @@ const features: Feature[] = [
 
     <!-- 功能入口卡片：有 to 用 RouterLink，否则用普通链接 -->
     <div class="cards">
+      <!-- v-for：循环渲染 —— 把 features 数组每一项取出来叫它 f，重复生成卡片。
+           :key="f.title" 给每项一个唯一标识，帮 Vue 高效更新（列表必须写）。
+           <template> 本身不会渲染成标签，只是用来「包住」这组循环。 -->
       <template v-for="f in features" :key="f.title">
-        <!-- f.to! 里的 ! 表示「这里 f.to 一定有值」：因为上面 v-if 已经判断过 f.to 为真 -->
+        <!-- v-if：条件为真才渲染；v-else：否则渲染下面那个。
+             f.to! 的 ! 表示「这里 f.to 一定有值」：因为 v-if 已判断过 f.to 为真。 -->
         <RouterLink v-if="f.to" :to="f.to!" class="card">
           <span class="card-icon">{{ f.icon }}</span>
           <h3>{{ f.title }}</h3>
           <p>{{ f.desc }}</p>
         </RouterLink>
 
+        <!-- 冒号 : 表示「绑定一个变量」，而不是写死字符串。
+             若不加冒号写 href="f.href"，会被当成字面文字 f.href。 -->
         <a v-else :href="f.href" target="_blank" rel="noopener" class="card">
           <span class="card-icon">{{ f.icon }}</span>
           <h3>{{ f.title }}</h3>

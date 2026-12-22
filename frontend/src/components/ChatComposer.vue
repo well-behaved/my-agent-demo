@@ -63,7 +63,11 @@ defineExpose({ focus })
 <template>
   <footer class="chat-composer">
     <div class="inputbar">
-      <!-- Enter 发送（.exact 表示不带 Shift 等修饰键），Shift+Enter 走默认换行 -->
+      <!-- textarea：多行输入框。
+           :value="modelValue"：把内容显示成父组件传进来的值；
+           @input="onInput"：每次输入触发 onInput，把新内容同步回父组件。
+           @keydown.enter.exact.prevent：按下 Enter（且不按 Shift 等）时触发 send；
+             .exact 表示必须「只有 Enter」，.prevent 表示阻止默认的换行行为。 -->
       <textarea
         ref="inputEl"
         :value="modelValue"
@@ -74,6 +78,8 @@ defineExpose({ focus })
       ></textarea>
 
       <!-- 发送中显示「停止」（红色样式），否则显示「发送」 -->
+      <!-- :class="{ stop: sending }"：sending 为真时加 stop 类（红色样式）；
+           @click 用三元表达式：发送中就「停止」，否则「发送」。 -->
       <button
         class="send"
         :class="{ stop: sending }"

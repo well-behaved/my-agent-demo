@@ -62,9 +62,12 @@ watch(sending, (now, prev) => {
 </script>
 
 <template>
+  <!-- section.chat-view：聊天页的根容器（样式里用竖向 flex 分成上中下三段） -->
   <section class="chat-view">
     <!-- 顶部工具条：会话 ID、RAG 开关、清空（品牌/导航在布局层） -->
-    <!-- v-model:conversation-id 是自定义 v-model，等价于 :conversation-id + @update:conversation-id -->
+    <!-- v-model:conversation-id 是「自定义双向绑定」：
+         等价于 :conversation-id="conversationId" + @update:conversation-id="conversationId = 值"
+         即：把父组件的值传进去，子组件改了再自动同步回来。 -->
     <ChatHeader
       v-model:conversation-id="conversationId"
       :use-rag="useRag"
@@ -74,9 +77,11 @@ watch(sending, (now, prev) => {
     />
 
     <!-- 中间消息区：只接收 messages，点击推荐问题时抛出 apply-tip 事件 -->
+    <!-- :messages 是给子组件传数据（props）；@apply-tip 是监听子组件抛出的自定义事件 -->
     <ChatMessageList :messages="messages" @apply-tip="applyTip" />
 
     <!-- 底部输入区：v-model 双向绑定 input，sending 控制按钮显示「发送/停止」 -->
+    <!-- ref="composerRef" 把子组件实例存起来，方便在 JS 里调用它的 focus() 方法 -->
     <ChatComposer ref="composerRef" v-model="input" :sending="sending" @send="send" @stop="stop" />
   </section>
 </template>

@@ -24,7 +24,11 @@ import DefaultLayout from '../layouts/DefaultLayout.vue'
 import HomeView from '../views/HomeView.vue'
 import ChatView from '../views/ChatView.vue'
 
-// routes 声明为 RouteRecordRaw[]，TS 会帮我们检查每个路由字段是否写对。
+// routes 是一个数组，每一项代表一条「路由规则」：
+//   path      → 浏览器地址（如 /chat）
+//   component → 该地址对应要显示的页面组件
+//   meta      → 额外信息（这里存页面标题），afterEach 时会用到
+// 父路由 '/' 挂 DefaultLayout，页面写在它的 children 里，实现「共享布局」。
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -49,9 +53,12 @@ const routes: RouteRecordRaw[] = [
 ]
 
 const router = createRouter({
+  // history：路由模式。这里用「hash 模式」，地址形如 /#/chat，
+  // 刷新不会 404（详见文件顶部的大段说明）。
   history: createWebHashHistory(),
   routes,
-  // 切换页面时回到顶部
+  // scrollBehavior：切换页面后的「滚动行为」回调。
+  // 每次回到 { top: 0 }，也就是滚到页面最顶部，体验更像传统网站。
   scrollBehavior() {
     return { top: 0 }
   }
