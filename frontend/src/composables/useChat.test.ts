@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { streamAssistant, clearConversation } from '../api/assistant'
-import { useChat } from './useChat'
+// 【TS】本文件是 .ts，被 tsconfig 纳入类型检查；【JS】改名为 useChat.test.js，去掉下面 vi.mocked 的 TS 用法即可。
+import { describe, it, expect, vi, beforeEach } from 'vitest' // 【TS】【JS】一样
+import { streamAssistant, clearConversation } from '../api/assistant' // 【TS】【JS】一样
+import { useChat } from './useChat' // 【TS】【JS】一样
 
 // 把接口层整体 mock 掉，测试只关注 useChat 的状态机与流程。
 vi.mock('../api/assistant', () => ({
@@ -10,6 +11,7 @@ vi.mock('../api/assistant', () => ({
 
 // 【TS 说明】vi.mocked(...) 告诉 TypeScript「这其实是一个被 mock 的函数」，
 // 这样才能在上面调用 .mockImplementation / .mockRejectedValue 等方法。
+// 【JS】没有类型检查，直接写 `const mockedStreamAssistant = streamAssistant`（去掉了 vi.mocked 包裹）。
 const mockedStreamAssistant = vi.mocked(streamAssistant)
 const mockedClearConversation = vi.mocked(clearConversation)
 
@@ -27,6 +29,7 @@ describe('useChat', () => {
   })
 
   it('发送后追加用户与机器人消息，并流式拼接内容', async () => {
+    // 【TS】`(_payload, { onData } = {})` 里的参数类型由 vi.mocked 推断；【JS】写法相同，只是没有类型检查。
     mockedStreamAssistant.mockImplementation(async (_payload, { onData } = {}) => {
       onData?.('你好')
       onData?.('，世界')
@@ -69,6 +72,7 @@ describe('useChat', () => {
   })
 
   it('clearChat 清空消息并调用后端', async () => {
+    // 【TS】`mockResolvedValue(undefined)` 的 undefined 明确表示「无返回值」；【JS】写成 `mockResolvedValue()` 或 `mockResolvedValue(undefined)` 都行。
     mockedClearConversation.mockResolvedValue(undefined)
     const chat = useChat()
     chat.messages.value.push({ id: 1, role: 'user', content: 'x', streaming: false })

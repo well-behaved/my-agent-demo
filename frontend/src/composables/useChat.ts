@@ -22,37 +22,42 @@
 //     页面里调用 useChat() 就能拿到这些状态和方法，逻辑还能单独测试。
 // ============================================================================
 
-import { ref, reactive } from 'vue'
-import { streamAssistant, clearConversation } from '../api/assistant'
+import { ref, reactive } from 'vue' // 【TS】【JS】一样（ref/reactive 是 Vue 函数，与 TS 无关）
+import { streamAssistant, clearConversation } from '../api/assistant' // 【TS】【JS】一样
 
 /** 消息角色：只允许 'user'（用户）或 'bot'（机器人）。 */
+// 【TS】`type` + `|` 联合类型：值只能是 'user' 或 'bot'；【JS】没有 type，整段删掉，靠注释约定。
 export type ChatRole = 'user' | 'bot'
 
 /** 一条聊天消息。 */
+// 【TS】interface 描述消息对象字段；【JS】整段删除，结构靠注释说明。
 export interface ChatMessage {
   /** 唯一 id（用作列表渲染的 key） */
-  id: number
+  id: number // 【TS】数字；【JS】删除本行
   /** 角色 */
-  role: ChatRole
+  role: ChatRole // 【TS】前面定义的 'user' | 'bot'；【JS】删除本行
   /** 文本内容 */
-  content: string
+  content: string // 【TS】字符串；【JS】删除本行
   /** 是否正在流式输出（true 时显示闪烁光标） */
-  streaming: boolean
+  streaming: boolean // 【TS】布尔；【JS】删除本行
 }
 
 // 自增序号，给每条消息一个唯一 id（用作 v-for 的 key，避免复用错乱）。
-let seq = 0
+let seq = 0 // 【TS】【JS】一样
 
-export function useChat() {
+export function useChat() { // 【TS】【JS】一样（返回类型由 TS 自动推断）
   // ---- 响应式状态 -----------------------------------------------------------
+  // 【TS】`ref<ChatMessage[]>([])` 尖括号标注「装的是 ChatMessage 数组」；
+  // 【JS】删掉尖括号，写成 `const messages = ref([])`。
   const messages = ref<ChatMessage[]>([]) // 消息列表
-  const input = ref('') // 输入框内容
+  const input = ref('') // 输入框内容 【TS】【JS】一样（TS 从 '' 自动推断 string）
   const sending = ref(false) // 是否正在发送/接收（控制按钮「发送/停止」）
   const useRag = ref(false) // 是否开启 RAG（把知识库检索结果拼进上下文）
   const conversationId = ref('default') // 会话 ID，用于隔离多轮记忆
 
   // 当前请求的取消控制器（非响应式，普通变量即可）。
   // 每次发送时新建一个 AbortController，stop() 时调用 abort() 中断请求。
+  // 【TS】`AbortController | null` 表示「要么是控制器，要么是空」；【JS】删掉 `: AbortController | null`，写成 `let controller = null`。
   let controller: AbortController | null = null
 
   // ---- 内部工具 -------------------------------------------------------------
@@ -66,7 +71,10 @@ export function useChat() {
    * @param content 初始内容
    * @returns 该消息的响应式对象（调用方可继续修改它的 content/streaming）
    */
+  // 【TS】`(role: ChatRole, content: string): ChatMessage` 标注参数与返回类型；
+  // 【JS】去掉标注：`function addMessage(role, content) {`。
   function addMessage(role: ChatRole, content: string): ChatMessage {
+    // 【TS】`reactive<ChatMessage>({...})` 尖括号标注对象类型；【JS】删掉 `<ChatMessage>`。
     const msg = reactive<ChatMessage>({ id: ++seq, role, content, streaming: false })
     messages.value.push(msg)
     return msg
@@ -100,7 +108,7 @@ export function useChat() {
    *   5. 处理「停止」和「出错」两种情况
    *   6. finally 里统一复位状态
    */
-  async function send() {
+  async function send() { // 【TS】【JS】一样
     const text = input.value.trim()
     if (!text || sending.value) return // 空消息 / 正在发送 → 不处理
 
@@ -122,7 +130,7 @@ export function useChat() {
         {
           signal: controller.signal,
           // 每收到一段文本就追加到机器人消息上（响应式，界面自动刷新）
-          onData: (data) => {
+          onData: (data) => { // 【TS】data 的类型由 StreamOptions 自动推断为 string；【JS】写法相同
             bot.content += data
           }
         }
@@ -134,11 +142,13 @@ export function useChat() {
     } catch (err) {
       // 【TS 说明】catch 到的 err 类型是 unknown（未知），
       // 必须先判断它是不是 Error，才能安全读取 .name / .message。
+      // 【JS】可以把 `err instanceof Error &&` 判断简化掉，直接读 err.message（但不安全，可能读到 undefined）。
       if (err instanceof Error && err.name === 'AbortError') {
         // 用户点了「停止」：保留已生成内容，并标注已停止
         bot.content = bot.content ? bot.content + '\n\n[已停止生成]' : '[已停止生成]'
       } else {
         // 其它错误（网络、429、500 等）：给出可读提示
+        // 【TS】三元 `err instanceof Error ? err.message : String(err)` 保证安全取值；【JS】可写成 `err.message || String(err)`。
         const message = err instanceof Error ? err.message : String(err)
         bot.content = '请求失败: ' + message + '\n请确认服务已启动，且模型密钥已配置。'
       }
@@ -171,7 +181,7 @@ export function useChat() {
   }
 
   // 把状态和方法暴露给调用方（ChatView.vue 解构使用）。
-  return {
+  return { // 【TS】【JS】一样
     messages,
     input,
     sending,

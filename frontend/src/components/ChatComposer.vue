@@ -9,31 +9,39 @@
 //   - 发送中按钮变「停止」
 //   - 通过 defineExpose 暴露 focus()，供父组件在合适时机聚焦
 // ============================================================================
+// 【TS】lang="ts" 表示用 TS；【JS】去掉 lang="ts"。
 
-import { ref } from 'vue'
+import { ref } from 'vue' // 【TS】【JS】一样
 
 // modelValue：输入内容（配合 v-model）
 // sending：是否正在发送（决定按钮显示「发送」还是「停止」）
 // 【TS 说明】withDefaults 用来给可选 props 指定默认值，
 // 等价于原来对象写法里的 default（modelValue 默认空串、sending 默认 false）。
+// 【JS】整体换成对象写法：
+//   defineProps({
+//     modelValue: { type: String, default: '' },
+//     sending: { type: Boolean, default: false }
+//   })
 withDefaults(
   defineProps<{
-    modelValue?: string
-    sending?: boolean
+    modelValue?: string // 【TS】`?` 可选字符串；【JS】对象式 `{ type: String, default: '' }`
+    sending?: boolean // 【TS】可选布尔；【JS】对象式 `{ type: Boolean, default: false }`
   }>(),
-  { modelValue: '', sending: false }
+  { modelValue: '', sending: false } // 【TS】这里给可选 props 默认值；【JS】改为上面的 default 字段
 )
 
 // update:modelValue → 输入时同步给父组件
 // send / stop       → 点击按钮或回车时触发
+// 【TS】泛型声明事件及参数类型；【JS】换成数组：`const emit = defineEmits(['update:modelValue', 'send', 'stop'])`
 const emit = defineEmits<{
-  'update:modelValue': [value: string]
+  'update:modelValue': [value: string] // 【TS】带 string 参数；【JS】数组式只写事件名
   send: []
   stop: []
 }>()
 
 // 指向 textarea，用于自动增高和聚焦。
 // 【TS 说明】明确告诉 TS 这是「一个 textarea 元素或空」。
+// 【JS】删掉尖括号，写成 `const inputEl = ref(null)`。
 const inputEl = ref<HTMLTextAreaElement | null>(null)
 
 /** 根据内容自动调整 textarea 高度（先重置再按 scrollHeight 设置，最高 160px）。 */
@@ -45,8 +53,9 @@ function resizeInput() {
 }
 
 /** 输入事件：同步内容给父组件，并触发自动增高。 */
-function onInput(e: Event) {
+function onInput(e: Event) { // 【TS】`e: Event` 标注事件类型；【JS】写成 `function onInput(e) {`
   // 【TS 说明】e.target 是 EventTarget，断言成 HTMLTextAreaElement 才能读 .value。
+  // 【JS】去掉 `as HTMLTextAreaElement`，直接写 `emit('update:modelValue', e.target.value)`。
   emit('update:modelValue', (e.target as HTMLTextAreaElement).value)
   resizeInput()
 }
@@ -57,7 +66,7 @@ function focus() {
 }
 
 // 把 focus 暴露出去，父组件可通过 ref 调用：composerRef.value.focus()
-defineExpose({ focus })
+defineExpose({ focus }) // 【TS】【JS】一样
 </script>
 
 <template>
@@ -94,16 +103,18 @@ defineExpose({ focus })
   </footer>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 /* ==========================================================================
-   输入区样式（scoped：只作用于本组件）
+   输入区样式（SCSS + scoped：只作用于本组件）
    ========================================================================== */
+/* 【SCSS】@use 引入 mixins 文件；【CSS】无此能力，需展开手写。 */
+@use '../assets/styles/mixins' as *;
 
 /* 底部输入区整体：居中、限制最大宽度 */
 .chat-composer {
   padding: 14px 18px 22px; /* 上 14、左右 18、下 22 */
   width: 100%;
-  max-width: var(--content-max-width);
+  max-width: var(--content-max-width); /* --xxx 是原生 CSS 变量 */
   margin: 0 auto; /* 水平居中 */
 }
 
@@ -114,30 +125,31 @@ defineExpose({ focus })
   align-items: flex-end; /* 底部对齐（输入框变高时按钮仍贴底） */
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: $radius-card; /* 【SCSS】$radius-card 变量=14px，编译后写死；【CSS】这里直接写 14px */
   padding: 10px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35); /* 投影：向下 8px、模糊 30px，做出浮起感 */
-}
 
-/* 多行输入框 */
-.inputbar textarea {
-  flex: 1; /* 占满按钮左边的剩余空间 */
-  resize: none; /* 禁止用户手动拖动改变大小（由脚本自动增高） */
-  border: none; /* 去掉默认边框，融入外面的圆角盒子 */
-  background: transparent; /* 背景透明 */
-  color: var(--text);
-  font: inherit; /* 继承全局字体设置 */
-  font-size: 14px;
-  line-height: 1.6;
-  outline: none; /* 去掉默认聚焦外框 */
-  max-height: 160px; /* 最高 160px，超过就内部滚动 */
-  min-height: 24px;
-  padding: 6px 8px;
-}
+  /* 多行输入框（嵌套：编译成 `.inputbar textarea`）【CSS】写 `.inputbar textarea` */
+  textarea {
+    flex: 1; /* 占满按钮左边的剩余空间 */
+    resize: none; /* 禁止用户手动拖动改变大小（由脚本自动增高） */
+    border: none; /* 去掉默认边框，融入外面的圆角盒子 */
+    background: transparent; /* 背景透明 */
+    color: var(--text);
+    font: inherit; /* 继承全局字体设置 */
+    font-size: 14px;
+    line-height: 1.6;
+    outline: none; /* 去掉默认聚焦外框 */
+    max-height: 160px; /* 最高 160px，超过就内部滚动 */
+    min-height: 24px;
+    padding: 6px 8px;
 
-/* ::placeholder 是输入框「占位提示文字」的样式 */
-.inputbar textarea::placeholder {
-  color: #6b7385;
+    /* &::placeholder 编译成 `.inputbar textarea::placeholder`：占位提示文字样式
+       【SCSS】`&` = 当前选择器；【CSS】写 `.inputbar textarea::placeholder`。 */
+    &::placeholder {
+      color: #6b7385;
+    }
+  }
 }
 
 /* 发送按钮：渐变色背景 */
@@ -150,11 +162,12 @@ defineExpose({ focus })
   padding: 10px 18px;
   font-size: 13.5px;
   cursor: pointer;
-}
 
-/* 发送中状态：按钮变成「停止」，换成红色渐变 */
-.send.stop {
-  background: linear-gradient(135deg, #9a3b5a, #c2557a);
+  /* 发送中状态：按钮变成「停止」，换成红色渐变（&.stop 编译为 `.send.stop`）
+     【SCSS】`&.stop` = `.send.stop`；【CSS】写 `.send.stop`。 */
+  &.stop {
+    background: linear-gradient(135deg, #9a3b5a, #c2557a);
+  }
 }
 
 /* 底部一行小提示文字 */

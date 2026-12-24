@@ -13,16 +13,17 @@
 //        ↓ 事件回到这里，调用 useChat 的方法
 //   逻辑层更新状态 → 视图自动刷新
 // ============================================================================
+// 【TS】`<script setup lang="ts">` 的 lang="ts" 表示用 TS 编译；【JS】去掉 lang="ts"，写成 `<script setup>`，下方去掉类型标注即可。
 
-import { ref, watch, nextTick } from 'vue'
-import { useChat } from '../composables/useChat'
-import ChatHeader from '../components/ChatHeader.vue'
-import ChatMessageList from '../components/ChatMessageList.vue'
-import ChatComposer from '../components/ChatComposer.vue'
+import { ref, watch, nextTick } from 'vue' // 【TS】【JS】一样
+import { useChat } from '../composables/useChat' // 【TS】【JS】一样
+import ChatHeader from '../components/ChatHeader.vue' // 【TS】【JS】一样
+import ChatMessageList from '../components/ChatMessageList.vue' // 【TS】【JS】一样
+import ChatComposer from '../components/ChatComposer.vue' // 【TS】【JS】一样
 
 // 从组合式函数里取出所有状态和方法。
 // 这些 ref 在模板中会自动解包（不用写 .value）。
-const {
+const { // 【TS】【JS】一样（解构，非 TS 专属语法）
   messages, // 消息列表（ref 数组）
   input, // 输入框内容（ref 字符串）
   sending, // 是否正在发送/接收（ref 布尔）
@@ -38,14 +39,15 @@ const {
 // 拿到 ChatComposer 组件实例的引用，用于调用它暴露的 focus() 方法。
 // 【TS 说明】InstanceType<typeof ChatComposer> 表示「ChatComposer 组件实例的类型」，
 // 这样 composerRef.value 上才有 focus() 方法可供调用和类型检查。
+// 【JS】删掉尖括号类型，写成 `const composerRef = ref(null)`。
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 
 // 点击「推荐问题」时：把问题填进输入框，并在 DOM 更新后聚焦输入框。
-function applyTip(text: string) {
+function applyTip(text: string) { // 【TS】`text: string` 标注参数；【JS】写成 `function applyTip(text) {`
   input.value = text
   // nextTick：等 Vue 把 input 的新值渲染到 textarea 之后再聚焦，
   // 否则可能聚焦到旧内容上。
-  nextTick(() => composerRef.value?.focus())
+  nextTick(() => composerRef.value?.focus()) // 【TS】【JS】一样（`?.` 可选链是 JS 语法）
 }
 
 // 会话 ID 输入框失焦/回车（change 事件）时触发：
@@ -56,7 +58,7 @@ function handleConversationChange() {
 
 // 监听 sending 从 true → false（一轮对话结束），让输入框重新获得焦点，
 // 方便用户连续输入。prev && !now 保证只在「结束」这一刻触发，而不是开始。
-watch(sending, (now, prev) => {
+watch(sending, (now, prev) => { // 【TS】【JS】一样（参数类型由 TS 自动推断）
   if (prev && !now) nextTick(() => composerRef.value?.focus())
 })
 </script>
@@ -86,14 +88,15 @@ watch(sending, (now, prev) => {
   </section>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 /* 聊天页容器：用「竖向 flex」把页面分成上、中、下三段
    （顶部工具条 ChatHeader / 中间消息区 ChatMessageList / 底部输入区 ChatComposer）。
    每段自己再单独布局，互不干扰。 */
+/* 【SCSS】`lang="scss"` 让 Vite 用 Sass 编译本段样式；【CSS】去掉 lang="scss"，并把下面注释里提到的嵌套/mixin 展开成纯 CSS。 */
 .chat-view {
-  display: flex; /* 弹性布局 */
-  flex-direction: column; /* 竖向排列 */
-  flex: 1; /* 占满布局剩下的高度 */
-  min-height: 0; /* 允许中间消息区内部滚动（flex 的常见坑，必须写） */
+  display: flex; /* 弹性布局 【CSS】一样 */
+  flex-direction: column; /* 竖向排列 【CSS】一样 */
+  flex: 1; /* 占满布局剩下的高度 【CSS】一样 */
+  min-height: 0; /* 允许中间消息区内部滚动（flex 的常见坑，必须写）【CSS】一样 */
 }
 </style>

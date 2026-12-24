@@ -50,19 +50,24 @@ frontend/
 
 ## 样式约定
 
-全局样式按「分层」组织在 `assets/styles/`，由 `index.css` 统一聚合（`main.ts` 只引入它）：
+样式使用 **SCSS**（由 Vite 内置的 Sass 编译，无需额外插件）。全局样式按「分层」组织在
+`assets/styles/`，由 `index.scss` 统一聚合（`main.ts` 只引入它）：
 
 ```
 assets/styles/
-├─ index.css      # 入口：按顺序 @import 下面各层
-├─ tokens.css     # 设计令牌（颜色 / 字体 / 内容宽度）
-├─ reset.css      # 最小重置（box-sizing / 高度 / v-cloak）
-├─ base.css       # 全局基础（body 排版 / #app 布局）
-└─ utilities.css  # 少量全局工具类（如 .sr-only）
+├─ index.scss      # 入口：按顺序 @use 下面各层
+├─ _mixins.scss    # SCSS 变量 + 混入（mixin），局部文件（下划线开头，不单独编译）
+├─ tokens.scss     # 设计令牌（颜色 / 字体 / 内容宽度，用 CSS 变量承载）
+├─ reset.scss      # 最小重置（box-sizing / 高度 / v-cloak）
+├─ base.scss       # 全局基础（body 排版 / #app 布局）
+└─ utilities.scss  # 少量全局工具类（如 .sr-only）
 ```
 
-- 全局层只放令牌、重置、基础排版、工具类；**组件样式一律写在各自组件的 `<style scoped>`**。
-- 颜色 / 字体 / 内容宽度统一走 `tokens.css` 的 CSS 变量，改主题只改一处。
+- 全局层只放令牌、重置、基础排版、工具类；**组件样式一律写在各自组件的 `<style scoped lang="scss">`**。
+- 颜色 / 字体 / 内容宽度统一走 `tokens.scss` 的 **CSS 变量**（`var(--xxx)`，运行时可切主题），改主题只改一处。
+- 复用样式片段（卡片、胶囊、毛玻璃、滚动容器等）放在 `_mixins.scss`，组件里用
+  `@use '../assets/styles/mixins' as *;` 引入后 `@include card-surface;` 即可。
+- 组件内优先用 **SCSS 嵌套**（`.card { h3 { … } &:hover { … } }`）替代重复的父选择器。
 - 组件根元素使用语义类名（如 `.chat-header`），避免裸元素选择器（`header`/`main`）造成隐式全局耦合。
 
 ## 开发

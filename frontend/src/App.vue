@@ -12,10 +12,11 @@
 //   <style scoped>  —— 写样式（scoped 表示只影响本组件）
 // 本组件没有样式，所以只有 script + template。
 // ============================================================================
+// 【TS】lang="ts" 表示用 TS；【JS】去掉 lang="ts"（本组件无任何类型语法，去掉后代码完全一样）。
 
 // RouterView 是 vue-router 提供的「占位组件」：
 // 当前地址匹配到哪个页面，它就把那个页面渲染在这里。
-import { RouterView } from 'vue-router'
+import { RouterView } from 'vue-router' // 【TS】【JS】一样
 </script>
 
 <template>

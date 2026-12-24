@@ -1,0 +1,90 @@
+/* ==========================================================================
+   SCSS 公共工具 _mixins.scss —— 变量 + 混入（mixin）的「零件箱」
+   --------------------------------------------------------------------------
+   【小白必读】SCSS 相比原生 CSS 多了「编程能力」，这里集中放两类可复用的东西：
+     1. 变量（以 $ 开头）：编译期就被替换成具体值，适合放「不随主题变化」的常量，
+        比如断点宽度、过渡时长、圆角大小。
+     2. 混入（@mixin / @include）：一段可复用的样式片段，用 @include 塞进任意选择器里，
+        避免把同样的几行样式到处复制粘贴。
+
+   分工说明：
+     - 颜色、字体这些「可能随主题切换」的值，仍放在 tokens.scss 的 CSS 变量里，
+       用 var(--xxx) 引用（运行时可改）；
+     - 这里的 SCSS 变量 / mixin 管「编译期常量与样板块」（构建时就定死）。
+
+   文件名以下划线开头（_mixins.scss），表示这是一个「局部文件」（partial）：
+   它不会被单独编译成 .css，只能被其它文件 @use 进来。
+   ========================================================================== */
+/* 【SCSS】本文件是 SCSS 特性最集中的地方（$变量 + @mixin）。
+   【CSS】纯 CSS 没有 $变量、没有 @mixin，下面每一项都写了「不用 SCSS 怎么办」。 */
+
+/* ---------- SCSS 变量（编译期常量） ---------- */
+/* 【SCSS】$breakpoint-md 是 SCSS 变量，编译后所有引用处都会被替换成 768px；
+   【CSS】没有 $变量，用到的地方直接写 768px。 */
+$breakpoint-md: 768px; /* 中等屏宽断点（预留响应式用） */
+
+$radius-card: 14px; /* 卡片 / 大圆角容器（【CSS】用到处直接写 14px） */
+$radius-control: 8px; /* 输入框 / 按钮圆角（【CSS】用到处直接写 8px） */
+$radius-pill: 20px; /* 胶囊形圆角（【CSS】用到处直接写 20px） */
+
+$transition-fast: 0.15s; /* 快速过渡（悬停、颜色变化）（【CSS】用到处直接写 0.15s） */
+$transition-base: 0.2s; /* 常规过渡（入场动画等）（【CSS】用到处直接写 0.2s） */
+
+/* ---------- 混入（mixin） ---------- */
+
+/* 卡片表面：面板底色 + 细边框 + 圆角。
+   参数带默认值，需要时也能传参覆盖，例如 @include card-surface(10px)。 */
+/* 【SCSS】@mixin 定义一个可复用样式块；$radius: $radius-card 是「带默认值的参数」。
+   【CSS】没有 mixin：把下面 3 行样式，在使用处（如 .card{}）手动复制粘贴一遍即可；
+           想改默认圆角就把那 3 行里的 border-radius 改成别的值。 */
+@mixin card-surface($radius: $radius-card) {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: $radius; /* 用参数（没传就用默认 $radius-card=14px） */
+}
+
+/* 可交互元素：过渡 + 悬停时边框变亮、轻微上浮。
+   里面的 & 表示「当前选择器自身」，展开后就是 .xxx:hover。 */
+/* 【SCSS】@mixin + 内部 `&:hover`（& = 使用处的选择器自己）。
+   【CSS】在用到的地方写 transition 两行，再单独写 `.xxx:hover { border-color:...; transform:... }`。 */
+@mixin interactive-lift {
+  transition:
+    border-color $transition-fast,
+    transform $transition-fast;
+
+  /* 【SCSS】&:hover 在使用处会变成 `.card:hover` 这种；【CSS】要写完整的 `.card:hover` */
+  &:hover {
+    border-color: var(--accent-strong);
+    transform: translateY(-2px);
+  }
+}
+
+/* 胶囊按钮外观（药丸形状），RAG 开关 / 推荐问题等共用。
+   $bg 可传入不同底色，默认面板次级底色。 */
+/* 【SCSS】@mixin 带参数 $bg（默认 var(--panel2)），调用时能传别的底色。
+   【CSS】把下面 5 行手动复制到 .pill / .tip 等使用处，底色不同就改 background 那一行。 */
+@mixin pill($bg: var(--panel2)) {
+  border: 1px solid var(--line);
+  background: $bg; /* 用传入的底色参数 */
+  border-radius: $radius-pill; /* 引用上面的 $radius-pill=20px */
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 毛玻璃半透明背景（顶部导航 / 工具条共用），$alpha 控制不透明度。 */
+/* 【SCSS】@mixin 带参数 $alpha（默认 0.75）。
+   【CSS】把这两行复制到 .topnav / .chat-header 等使用处。 */
+@mixin frosted($alpha: 0.75) {
+  background: rgba(15, 17, 23, $alpha); /* $alpha 代入后是 rgba(...,0.75) */
+  backdrop-filter: blur(8px);
+}
+
+/* 竖向滚动容器：占满父级剩余高度的 flex 子项。
+   注意 min-height: 0 —— flex 布局里不写它，内部滚动条会失效（经典坑）。 */
+/* 【SCSS】@mixin 无参数，纯样式块复用。
+   【CSS】把下面 3 行复制到 .chat-messages 等使用处。 */
+@mixin scroll-y {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -274,7 +274,7 @@ frontend/                              Vue 3 + Vite 前端工程（源码）
     ├── components/                    展示组件：Header / MessageList / Composer
     ├── composables/useChat.js         聊天业务逻辑（与 DOM 解耦）
     ├── api/assistant.js               接口层（SSE 流式 + 清空记忆）
-    ├── assets/styles.css              全局样式
+    ├── assets/styles/                 全局样式（SCSS 分层：tokens/reset/base/utilities + _mixins）
     ├── App.vue                        根组件（仅 <RouterView/>）
     └── main.js                        入口（挂载路由）
 ```

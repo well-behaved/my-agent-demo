@@ -19,16 +19,18 @@
 // ============================================================================
 
 import { createRouter, createWebHashHistory } from 'vue-router'
+// 【TS】`import type` 只引入「类型」，编译后会被删掉；【JS】没有类型可引入，直接删掉这一整行。
 import type { RouteRecordRaw } from 'vue-router' // 路由配置的类型
-import DefaultLayout from '../layouts/DefaultLayout.vue'
-import HomeView from '../views/HomeView.vue'
-import ChatView from '../views/ChatView.vue'
+import DefaultLayout from '../layouts/DefaultLayout.vue' // 【TS】【JS】一样
+import HomeView from '../views/HomeView.vue' // 【TS】【JS】一样
+import ChatView from '../views/ChatView.vue' // 【TS】【JS】一样
 
 // routes 是一个数组，每一项代表一条「路由规则」：
 //   path      → 浏览器地址（如 /chat）
 //   component → 该地址对应要显示的页面组件
 //   meta      → 额外信息（这里存页面标题），afterEach 时会用到
 // 父路由 '/' 挂 DefaultLayout，页面写在它的 children 里，实现「共享布局」。
+// 【TS】`: RouteRecordRaw[]` 表示「routes 是 RouteRecordRaw 类型的数组」；【JS】删掉 `: RouteRecordRaw[]`，写成 `const routes = [`。
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
@@ -38,7 +40,7 @@ const routes: RouteRecordRaw[] = [
         path: '',
         name: 'home',
         component: HomeView,
-        meta: { title: '首页' }
+        meta: { title: '首页' } // 【TS】【JS】一样，普通对象
       },
       {
         path: 'chat',
@@ -65,11 +67,12 @@ const router = createRouter({
 })
 
 // 路由切换时同步浏览器标签页标题（便于辨识当前页面）
-router.afterEach((to) => {
+router.afterEach((to) => { // 【TS】【JS】一样（参数 to 的类型由 vue-router 提供，无需手写）
   const base = 'Spring AI Demo'
-  // 【TS 说明】to.meta 的字段默认是 unknown，这里断言成 string | undefined 才能安全使用。
+  // 【TS】to.meta 的字段默认是 unknown，这里断言成 string | undefined 才能安全使用。
+  // 【JS】删掉 `as string | undefined`，直接写 `const title = to.meta.title`。
   const title = to.meta.title as string | undefined
   document.title = title ? `${title} · ${base}` : base
 })
 
-export default router
+export default router // 【TS】【JS】一样

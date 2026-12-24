@@ -5,23 +5,28 @@
 // 负责渲染消息气泡、空状态推荐问题，以及「自动滚动到底部」。
 // 只接收 messages，点击推荐问题时抛出 apply-tip 事件。
 // ============================================================================
+// 【TS】lang="ts" 表示用 TS；【JS】去掉 lang="ts"。
 
 import { ref, watch, nextTick } from 'vue'
 // 【TS 说明】import type 只引入「类型」，不会打包进最终代码。
+// 【JS】没有类型可引入，直接删掉这一行。
 import type { ChatMessage } from '../composables/useChat'
 
 // messages：消息数组（来自父组件的 useChat）
+// 【TS】`defineProps<{ messages: ChatMessage[] }>()` 用泛型声明 props 的类型；【JS】换成对象写法：
+//   const props = defineProps({ messages: { type: Array, required: true } })
 const props = defineProps<{
-  messages: ChatMessage[]
+  messages: ChatMessage[] // 【TS】messages 是 ChatMessage 数组；【JS】对象式里用 `messages: { type: Array, required: true }`
 }>()
 
 // 点击推荐问题时通知父组件（父组件负责填入输入框并聚焦）
+// 【TS】泛型里写「事件名: [参数类型列表]」；【JS】换成数组写法：`const emit = defineEmits(['apply-tip'])`
 const emit = defineEmits<{
-  'apply-tip': [tip: string]
+  'apply-tip': [tip: string] // 【TS】事件带一个 string 参数 tip；【JS】数组式只写事件名
 }>()
 
 // 空状态时展示的推荐问题（点击后填入输入框）
-const tips = [
+const tips = [ // 【TS】【JS】一样（TS 自动推断为 string[]）
   '上海现在天气如何？',
   '帮我算 (23 + 45) * 2',
   '现在几点了？Asia/Shanghai',
@@ -30,6 +35,7 @@ const tips = [
 
 // 指向滚动容器，用于控制滚动位置。
 // 【TS 说明】ref<HTMLElement | null> 表示它装的是「一个 DOM 元素或空」。
+// 【JS】删掉尖括号，写成 `const chatEl = ref(null)`。
 const chatEl = ref<HTMLElement | null>(null)
 
 /** 滚动到底部（等 DOM 更新后再滚，保证拿到最新高度）。 */
@@ -43,7 +49,7 @@ function scrollBottom() {
 //   - 新增一条消息 → 长度数组变化 → 触发滚动
 //   - 流式追加内容 → 某条长度变大 → 触发滚动
 // 用长度拼接成字符串做依赖，避免深度监听整个数组带来的性能开销。
-watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
+watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom) // 【TS】【JS】一样（参数类型自动推断）
 </script>
 
 <template>
@@ -74,23 +80,24 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
   </main>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 /* ==========================================================================
-   消息列表样式（scoped：只作用于本组件）
+   消息列表样式（SCSS + scoped：只作用于本组件）
    ========================================================================== */
+/* 【SCSS】@use 引入 mixins 文件的变量/mixin；【CSS】无此能力，需展开手写。 */
+@use '../assets/styles/mixins' as *;
 
 /* 消息滚动区：占满中间区域，内容超出时可上下滚动 */
 .chat-messages {
-  flex: 1; /* 占满中间剩余高度 */
+  /* 【SCSS】@include scroll-y 展开成 flex:1 + min-height:0 + overflow-y:auto 三行；【CSS】手动写这三行。 */
+  @include scroll-y; /* flex:1 + min-height:0 + overflow-y:auto（mixin） */
   width: 100%;
-  max-width: var(--content-max-width); /* 最宽 880px，居中 */
+  max-width: var(--content-max-width); /* 最宽 880px，居中（--xxx 是原生 CSS 变量）*/
   margin: 0 auto;
   padding: 26px 18px 0; /* 上 26、左右 18、下 0（底部由输入区负责留白） */
   display: flex;
   flex-direction: column; /* 消息竖着一条条往下排 */
   gap: 14px; /* 消息之间的间距 */
-  overflow-y: auto; /* 内容超出时出现竖向滚动条 */
-  min-height: 0; /* 让内部滚动在 flex 布局下生效（常见坑） */
 }
 
 /* 单条消息：头像 + 气泡 */
@@ -98,12 +105,55 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
   display: flex; /* 头像和气泡横向排 */
   gap: 10px;
   align-items: flex-start; /* 顶部对齐 */
-  animation: fade 0.2s ease; /* 出现时播放名为 fade 的动画，持续 0.2 秒 */
+  animation: fade $transition-base ease; /* 【SCSS】$transition-base 是 SCSS 变量=0.2s，编译后写死；【CSS】这里直接写 0.2s */
+
+  /* 头像方块（嵌套：编译为 `.msg .avatar`）【CSS】需写 `.msg .avatar` */
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px; /* 圆角 */
+    flex: none; /* 固定大小，不参与伸缩 */
+    display: flex;
+    align-items: center; /* 让里面的 emoji 水平居中 */
+    justify-content: center; /* 垂直居中 */
+    font-size: 15px;
+  }
+
+  /* 消息气泡 */
+  .bubble {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 15px;
+    font-size: 14px;
+    line-height: 1.75;
+    white-space: pre-wrap; /* 保留文本里的换行，同时超长时自动换行 */
+    word-break: break-word; /* 超长的英文/链接也会强制换行，不会撑破气泡 */
+    max-width: 100%;
+  }
+
+  /* 用户消息：头像与气泡用不同的蓝调区分（&.user 编译为 `.msg.user`，
+     其内的 .avatar / .bubble 编译为 `.msg.user .avatar` 等） */
+  /* 【SCSS】`&` = 当前选择器 .msg 本身 → `.msg.user`；【CSS】写成 `.msg.user`。 */
+  &.user {
+    .avatar {
+      background: linear-gradient(135deg, #3b5bd0, #5b8cff); /* 135° 方向的线性渐变（蓝） */
+    }
+
+    .bubble {
+      background: #1b2237;
+      border-color: #2b3350;
+    }
+  }
+
+  /* 机器人头像：绿色渐变（&.bot .avatar 编译为 `.msg.bot .avatar`） */
+  &.bot .avatar {
+    background: linear-gradient(135deg, #1f5c45, #3ecf8e);
+  }
 }
 
-/* @keyframes 定义一段动画的「关键帧」：
-   from（起始）半透明并略微下移 → to（结束）完全不透明、回到原位。
-   配合上面 .msg 的 animation 使用，新消息就会「淡入」出现。 */
+/* @keyframes 定义「淡入」动画：
+   from（起始）半透明并略微下移 → to（结束）完全不透明、回到原位。 */
 @keyframes fade {
   from {
     opacity: 0; /* 完全透明 */
@@ -113,46 +163,6 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
     opacity: 1; /* 完全不透明 */
     transform: none; /* 回到正常位置 */
   }
-}
-
-/* 头像方块 */
-.avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px; /* 圆角 */
-  flex: none; /* 固定大小，不参与伸缩 */
-  display: flex;
-  align-items: center; /* 让里面的 emoji 水平居中 */
-  justify-content: center; /* 垂直居中 */
-  font-size: 15px;
-}
-
-/* 用户 / 机器人头像用不同渐变区分 */
-.msg.user .avatar {
-  background: linear-gradient(135deg, #3b5bd0, #5b8cff); /* 135° 方向的线性渐变（蓝） */
-}
-
-.msg.bot .avatar {
-  background: linear-gradient(135deg, #1f5c45, #3ecf8e); /* 绿 */
-}
-
-/* 消息气泡 */
-.bubble {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px 15px;
-  font-size: 14px;
-  line-height: 1.75;
-  white-space: pre-wrap; /* 保留文本里的换行，同时超长时自动换行 */
-  word-break: break-word; /* 超长的英文/链接也会强制换行，不会撑破气泡 */
-  max-width: 100%;
-}
-
-/* 用户气泡用略微不同的蓝底，和机器人区分 */
-.msg.user .bubble {
-  background: #1b2237;
-  border-color: #2b3350;
 }
 
 /* 流式生成时的「闪烁光标」（消息还在一个字一个字输出时显示） */
@@ -180,11 +190,11 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
   color: var(--muted);
   font-size: 13.5px;
   line-height: 2;
-}
 
-/* 空状态里加粗的关键词，用更亮的颜色 */
-.empty b {
-  color: var(--text);
+  /* 空状态里加粗的关键词，用更亮的颜色（编译为 `.empty b`）【CSS】写 `.empty b` */
+  b {
+    color: var(--text);
+  }
 }
 
 /* 推荐问题：一组小胶囊，自动换行并居中 */
@@ -198,17 +208,15 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
 
 /* 单个推荐问题胶囊 */
 .tip {
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 20px; /* 胶囊圆角 */
+  /* 【SCSS】@include pill(...) 展开成 边框+底色+圆角+手型+不可选中；【CSS】手动写这 5 行。 */
+  @include pill(var(--panel)); /* 胶囊外观（mixin），底色用 --panel */
   padding: 6px 13px;
   font-size: 12.5px;
-  cursor: pointer; /* 鼠标变小手，提示可点击 */
-}
 
-/* 悬停时边框和文字变蓝 */
-.tip:hover {
-  border-color: var(--accent-strong);
-  color: var(--accent);
+  /* 悬停时边框和文字变蓝（&:hover 编译为 `.tip:hover`）【CSS】写 `.tip:hover` */
+  &:hover {
+    border-color: var(--accent-strong);
+    color: var(--accent);
+  }
 }
 </style>

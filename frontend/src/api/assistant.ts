@@ -20,31 +20,34 @@
 //   fetch(url, {...})：浏览器内置的「发网络请求」函数。
 // ============================================================================
 
-const STREAM_URL = '/api/assistant/stream'
-const MEMORY_URL = '/api/memory'
+const STREAM_URL = '/api/assistant/stream' // 【TS】【JS】一样，普通常量
+const MEMORY_URL = '/api/memory' // 【TS】【JS】一样
 
 /** 流式对话的请求体。 */
+// 【TS】interface 定义「一个对象包含哪些字段」；【JS】没有 interface，整段删掉，靠下方注释/约定说明结构。
 export interface AssistantPayload {
   /** 会话 ID（用于隔离多轮记忆） */
-  conversationId: string
+  conversationId: string // 【TS】`: string` 表示字符串；【JS】删掉 `: string`，只留 `conversationId,`
   /** 用户这次发送的文本 */
-  message: string
+  message: string // 【TS】字符串；【JS】`message,`
   /** 是否开启 RAG（把知识库检索结果拼进上下文） */
-  useRag: boolean
+  useRag: boolean // 【TS】布尔（true/false）；【JS】`useRag`
 }
 
 /** streamAssistant 的可选参数。 */
+// 【TS】interface 描述「可选参数对象」的形状；【JS】整段删除。
 export interface StreamOptions {
   /** 用于「停止生成」的取消信号 */
-  signal?: AbortSignal
+  signal?: AbortSignal // 【TS】`?` 表示可选（可不传），AbortSignal 是浏览器内置类型；【JS】删除整行
   /** 每解析出一段文本就回调一次 */
-  onData?: (text: string) => void
+  onData?: (text: string) => void // 【TS】`(text: string) => void` 表示「接收字符串、无返回值的函数」；【JS】删除整行
 }
 
 /** clearConversation 的可选参数。 */
+// 【TS】interface；【JS】整段删除。
 export interface ClearOptions {
   /** 请求超时毫秒数（默认 10s） */
-  timeout?: number
+  timeout?: number // 【TS】可选数字；【JS】删除整行
 }
 
 /**
@@ -54,16 +57,18 @@ export interface ClearOptions {
  *   data: 你
  *   data: 好
  *   \n
+ *
  * 后端用 Flux<String> + text/event-stream 输出，每个片段会被包成一行 `data:xxx`。
  * 这里把多行 data 拼起来，还原成这一小段文本。
  *
  * @param raw 一个完整事件块的原始文本（不含结尾的 \n\n）
  * @returns 拼接后的文本
  */
+// 【TS】`(raw: string): string` = 参数是字符串、返回字符串；【JS】去掉 `: string` 与 `: string`，写成 `export function parseEvent(raw) {`。
 export function parseEvent(raw: string): string {
   return raw
-    .split('\n') // 按行拆开
-    .filter((line) => line.startsWith('data:')) // 只保留 data: 行
+    .split('\n') // 按行拆开 【TS】【JS】一样
+    .filter((line) => line.startsWith('data:')) // 只保留 data: 行（箭头函数参数 line 类型可自动推断，TS/JS 写法相同）
     .map((line) => line.slice(5).replace(/^ /, '')) // 去掉前缀 "data:" 和其后可选的一个空格
     .join('\n') // 多行 data 用换行拼回
 }
@@ -80,14 +85,18 @@ export function parseEvent(raw: string): string {
  *                onData：每解析出一段文本就回调一次，调用方据此增量追加到气泡里
  * @returns 流结束（或被中断）后 resolve
  */
+// 【TS】`async` 函数自动返回 Promise；`payload: AssistantPayload` 标注参数类型；
+//        `{ signal, onData }: StreamOptions = {}` 表示解构对象参数并给默认值 {}；
+//        `: Promise<void>` 表示返回「异步、无返回值」。
+// 【JS】去掉所有类型标注，写成 `export async function streamAssistant(payload, { signal, onData } = {}) {`。
 export async function streamAssistant(
   payload: AssistantPayload,
   { signal, onData }: StreamOptions = {}
 ): Promise<void> {
-  const resp = await fetch(STREAM_URL, {
+  const resp = await fetch(STREAM_URL, { // 【TS】【JS】一样
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    signal, // 传入 AbortSignal，支持中途取消
+    signal, // 传入 AbortSignal，支持中途取消 【TS】【JS】一样
     body: JSON.stringify(payload)
   })
 
@@ -97,22 +106,22 @@ export async function streamAssistant(
   }
 
   // 用流式读取器逐块读取响应体。
-  const reader = resp.body.getReader()
-  const decoder = new TextDecoder('utf-8') // 把二进制块解码成字符串
-  let buffer = '' // 缓冲区：可能一个块只收到半个事件
+  const reader = resp.body.getReader() // 【TS】【JS】一样（reader 的类型由 TS 自动推断）
+  const decoder = new TextDecoder('utf-8') // 把二进制块解码成字符串 【TS】【JS】一样
+  let buffer = '' // 缓冲区：可能一个块只收到半个事件 【TS】【JS】一样
 
   while (true) {
-    const { value, done } = await reader.read()
+    const { value, done } = await reader.read() // 【TS】【JS】一样（解构，非 TS 专属语法）
     if (done) break
 
     // 追加到缓冲区；去掉 \r，统一成 \n 方便按 \n\n 切分。
     buffer += decoder.decode(value, { stream: true }).replace(/\r/g, '')
 
     // 缓冲区里可能包含多个完整事件块（以 \n\n 分隔），逐个取出处理。
-    let idx: number
+    let idx: number // 【TS】`: number` 标注数字；【JS】写成 `let idx`
     while ((idx = buffer.indexOf('\n\n')) >= 0) {
       const text = parseEvent(buffer.slice(0, idx))
-      if (text) onData?.(text) // 有内容才回调
+      if (text) onData?.(text) // 有内容才回调（`?.` 是可选链，JS 也有，与 TS 无关）
       buffer = buffer.slice(idx + 2) // 移除已处理的事件块
     }
   }
@@ -131,6 +140,9 @@ export async function streamAssistant(
  * @param conversationId 会话 ID
  * @param options timeout：请求超时毫秒数（默认 10s），避免后端无响应时一直挂起
  */
+// 【TS】`(conversationId: string, { timeout = 10000 }: ClearOptions = {}): Promise<void>`
+//        参数是字符串 + 带默认值的解构对象，返回 Promise<void>。
+// 【JS】去掉类型标注：`export async function clearConversation(conversationId, { timeout = 10000 } = {}) {`。
 export async function clearConversation(
   conversationId: string,
   { timeout = 10000 }: ClearOptions = {}

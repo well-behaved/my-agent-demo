@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest'
-import { parseEvent } from './assistant'
+// 【TS】本文件是 .ts，只是被 tsconfig 纳入类型检查；【JS】改名为 assistant.test.js，下面代码一字不改即可。
+// （本测试没有用到任何 TS 类型语法，纯 JS 也能原样运行。）
+import { describe, it, expect } from 'vitest' // 【TS】【JS】一样
+import { parseEvent } from './assistant' // 【TS】【JS】一样
 
 describe('parseEvent（SSE 事件块解析）', () => {
   it('提取单行 data', () => {
