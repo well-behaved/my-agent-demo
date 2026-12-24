@@ -26,7 +26,8 @@ const emit = defineEmits<{
 }>()
 
 // 空状态时展示的推荐问题（点击后填入输入框）
-const tips = [ // 【TS】【JS】一样（TS 自动推断为 string[]）
+const tips = [
+  // 【TS】【JS】一样（TS 自动推断为 string[]）
   '上海现在天气如何？',
   '帮我算 (23 + 45) * 2',
   '现在几点了？Asia/Shanghai',
@@ -141,8 +142,8 @@ watch(() => props.messages.map((m) => m.content.length).join(','), scrollBottom)
     }
 
     .bubble {
-      background: #1b2237;
-      border-color: #2b3350;
+      background: var(--bubble-user-bg);
+      border-color: var(--bubble-user-border);
     }
   }
 

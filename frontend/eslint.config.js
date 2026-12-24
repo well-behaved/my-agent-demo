@@ -18,7 +18,9 @@ export default defineConfigWithVueTs(
       '**/dist/**',
       '**/node_modules/**',
       '**/coverage/**',
-      '../src/main/resources/static/**'
+      '../src/main/resources/static/**',
+      'src/types/auto-imports.d.ts',
+      'src/types/components.d.ts'
     ]
   },
   // Vue 官方推荐规则

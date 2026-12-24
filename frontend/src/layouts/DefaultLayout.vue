@@ -13,6 +13,10 @@
 //   RouterLink：站内跳转链接（点击只切页面内容，不会整页刷新）
 //   RouterView：占位组件，把「当前地址对应的页面」渲染在这里
 import { RouterLink, RouterView } from 'vue-router' // 【TS】【JS】一样
+import { useAppStore } from '@/stores/app' // 全局状态（Pinia），这里用它的主题切换
+
+// 在组件里调用 useAppStore()，拿到全局单例 store（同一个 store 在任意组件里都是同一份）
+const appStore = useAppStore()
 </script>
 
 <template>
@@ -30,6 +34,14 @@ import { RouterLink, RouterView } from 'vue-router' // 【TS】【JS】一样
         <!-- router-link-exact-active 会在精确匹配时高亮当前项（见样式） -->
         <RouterLink to="/">首页</RouterLink>
         <RouterLink to="/chat">综合助手</RouterLink>
+        <!-- 主题切换：点击调用 Pinia store 的 toggleTheme，深色/浅色来回切 -->
+        <button
+          class="theme-toggle"
+          :title="appStore.isDark ? '切换到浅色' : '切换到深色'"
+          @click="appStore.toggleTheme()"
+        >
+          {{ appStore.isDark ? '🌙 深色' : '☀️ 浅色' }}
+        </button>
         <!-- 普通 <a>：跳转到「不是本应用页面」的地址（这里是后端 Swagger）。
              target="_blank" 表示在新标签页打开；rel="noopener" 是安全设置。 -->
         <a href="/swagger-ui.html" target="_blank" rel="noopener">API 文档</a>
@@ -121,6 +133,22 @@ import { RouterLink, RouterView } from 'vue-router' // 【TS】【JS】一样
       color: var(--text);
       border-bottom-color: var(--accent); /* 底部出现蓝色下划线 */
     }
+  }
+}
+
+/* 主题切换按钮（与导航链接风格保持一致） */
+.theme-toggle {
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--muted);
+  border-radius: $radius-control;
+  padding: 6px 10px;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--text);
+    border-color: var(--accent-strong);
   }
 }
 </style>

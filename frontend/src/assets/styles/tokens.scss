@@ -32,10 +32,34 @@
   --accent-strong: #3b5bd0; /* 更深的强调色（鼠标悬停、输入框聚焦边框时用） */
   --green: #3ecf8e; /* 绿色（在线状态圆点、RAG 开启状态） */
 
+  /* 毛玻璃底色（RGB 分量，供 _mixins.scss 的 frosted 用 rgba(var(--frosted-rgb), alpha)） */
+  --frosted-rgb: 15, 17, 23;
+  /* 用户消息气泡（单独抽出，方便亮色主题覆盖） */
+  --bubble-user-bg: #1b2237;
+  --bubble-user-border: #2b3350;
+
   /* ---------- 字体 ---------- */
   /* 一长串字体名是从左到右「依次尝试」：系统里装了就优先用，最后用无衬线字体兜底 */
   --font-sans: -apple-system, 'Segoe UI', 'Microsoft YaHei', Roboto, Helvetica, Arial, sans-serif;
 
   /* ---------- 布局尺寸 ---------- */
   --content-max-width: 880px; /* 内容区（消息区 / 输入区 / 首页）的最大宽度，屏幕再宽也不超过它 */
+}
+
+/* ---------- 亮色主题 ----------
+   默认是深色（上面的 :root）。当 <html data-theme="light"> 时，用下面这组变量覆盖。
+   主题切换由 Pinia 的 useAppStore 控制（见 src/stores/app.ts）。 */
+[data-theme='light'] {
+  --bg: #f5f7fb;
+  --panel: #ffffff;
+  --panel2: #eef1f7;
+  --line: #d9dee8;
+  --text: #1a1f2b;
+  --muted: #5b6472;
+  --accent: #3b5bd0;
+  --accent-strong: #2f4bb5;
+  --green: #1f9d6b;
+  --frosted-rgb: 245, 247, 251;
+  --bubble-user-bg: #e8eeff;
+  --bubble-user-border: #c7d4ff;
 }

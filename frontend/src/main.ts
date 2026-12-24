@@ -18,13 +18,13 @@
 //   - 以 './' 开头：相对当前文件所在目录的路径
 //   - 最后一行：整个引入全局样式文件（只引入效果，不取名字）
 import { createApp } from 'vue' // 【TS】【JS】这行两种写法完全一样，无类型标注
+import { createPinia } from 'pinia' // Pinia：全局状态管理
 import App from './App.vue' // 【TS】【JS】一样
 import router from './router' // 【TS】【JS】一样（实际找 router/index.ts 或 index.js）
 import './assets/styles/index.scss' // 【TS】【JS】一样（.scss 由 Vite 编译，与 TS 无关）
 
 // createApp(App) 创建应用实例；
-// .use(router) 注册路由插件（让 <RouterView/> / <RouterLink> 可用）；
+// .use(createPinia()) 注册全局状态管理（之后任意组件可用 useAppStore）；
+// .use(router) 注册路由插件；
 // .mount('#app') 把它渲染到页面 #app 容器里。
-// 注意：index.html 中 #app 上带有 v-cloak，样式里 [v-cloak]{display:none}
-// 会在 Vue 挂载完成后自动移除该属性，避免首屏出现未编译的模板闪烁。
-createApp(App).use(router).mount('#app') // 【TS】【JS】这行一样，没有类型语法
+createApp(App).use(createPinia()).use(router).mount('#app') // 【TS】【JS】这行一样，没有类型语法

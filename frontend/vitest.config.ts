@@ -1,23 +1,25 @@
 // ============================================================================
 // 单元测试配置 vitest.config.ts —— 告诉 Vitest「怎么跑测试」
 // ----------------------------------------------------------------------------
-// 【小白速记】
-//   - environment: 'node'：测试在 Node 环境跑（不涉及浏览器 DOM）
-//   - include：哪些文件算测试文件（文件名含 test/spec）
-//   - coverage：跑测试时统计「代码覆盖率」（哪些代码被测到）
+// 新增：vue 插件（这样才能测试 .vue 组件）、@ 别名、覆盖率报告。
 // ============================================================================
-// 【TS】.ts 后缀，被 tsconfig 检查；【JS】改名为 vitest.config.js，其余不变。
-import { defineConfig } from 'vitest/config' // 【TS】【JS】一样
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vitest/config'
+import vue from '@vitejs/plugin-vue'
 
-// 单元测试配置：纯逻辑测试（api / composables），无需 DOM 环境。
-// 组件测试如需挂载，可把 environment 改为 'jsdom' 并安装 @vue/test-utils。
-export default defineConfig({ // 【TS】【JS】一样，无类型标注
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) }
+  },
   test: {
+    // 默认 node 环境（纯逻辑测试）；组件测试在文件顶部用 // @vitest-environment happy-dom 单独指定
     environment: 'node',
-    include: ['src/**/*.{test,spec}.{js,ts}'], // 【TS】这里 .ts 只是文件匹配通配符，纯字符串
+    include: ['src/**/*.{test,spec}.{js,ts}'],
     coverage: {
       provider: 'v8',
-      include: ['src/api/**', 'src/composables/**']
+      include: ['src/api/**', 'src/composables/**', 'src/stores/**'],
+      reporter: ['text', 'html', 'lcov']
     }
   }
 })

@@ -1,24 +1,57 @@
 // ============================================================================
 // 构建配置 vite.config.ts —— 告诉 Vite「怎么打包项目」
 // ----------------------------------------------------------------------------
-// 【小白速记】这个文件不打包出页面，只是「配置」。主要两件事：
-//   - plugins: [vue()]：启用 Vue 插件，否则 .vue 文件无法处理
-//   - build.outDir：打包产物输出到哪里（这里直接写进后端 static 目录）
+// 采用标准工程化配置：路径别名 @、Element Plus 按需自动导入、依赖分包。
 // ============================================================================
-// 【TS】这个文件名以 .ts 结尾，只是被 tsconfig 纳入类型检查；【JS】改名为 vite.config.js，代码同样可运行。
-import { defineConfig } from 'vite' // 【TS】【JS】一样，defineConfig 是 Vite 的函数，本身与 TS 无关
-import vue from '@vitejs/plugin-vue' // 【TS】【JS】一样
+import { fileURLToPath, URL } from 'node:url'
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+import AutoImport from 'unplugin-auto-import/vite'
+import Components from 'unplugin-vue-components/vite'
+import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 
-// 前端工程：源码在 frontend/，构建产物直接输出到 Spring Boot 的静态目录。
-// 这样后端打包时无需额外拷贝，static/index.html 即应用首页。
-export default defineConfig({ // 【TS】【JS】一样；这里没有写任何类型标注
-  plugins: [vue()],
+export default defineConfig({
+  plugins: [
+    vue(),
+    // AutoImport：自动引入 Vue/Router/Pinia 的 API（ref、computed、ElMessage...），
+    // 少写一堆 import；生成的类型声明写到 src/types/auto-imports.d.ts。
+    AutoImport({
+      imports: ['vue', 'vue-router', 'pinia'],
+      resolvers: [ElementPlusResolver()],
+      dts: 'src/types/auto-imports.d.ts'
+    }),
+    // Components：自动注册组件（尤其是 Element Plus 的 <ElButton> 等），
+    // 并按需加载对应样式；类型声明写到 src/types/components.d.ts。
+    Components({
+      resolvers: [ElementPlusResolver()],
+      dts: 'src/types/components.d.ts'
+    })
+  ],
+  resolve: {
+    alias: {
+      // 用 @ 指向 src，import 时写 '@/api/assistant' 更清爽，避免一堆 ../../
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  },
   base: '/',
   build: {
-    // 输出到后端的静态资源目录；emptyOutDir 会先清空旧 demo 页（chat.html / vendor）
+    // 输出到后端的静态资源目录；emptyOutDir 会先清空旧产物
     outDir: '../src/main/resources/static',
     emptyOutDir: true,
-    assetsDir: 'assets'
+    assetsDir: 'assets',
+    // Element Plus 体积较大，适当放宽体积告警阈值
+    chunkSizeWarningLimit: 1000,
+    // 依赖分包：把第三方库拆成独立 chunk，利于浏览器缓存
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('element-plus')) return 'element-plus'
+            return 'vendor'
+          }
+        }
+      }
+    }
   },
   server: {
     // 开发模式：把 /api 代理到正在运行的 Spring Boot，避免跨域

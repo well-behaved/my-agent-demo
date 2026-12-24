@@ -2,9 +2,17 @@
 // ============================================================================
 // 类型声明入口 env.d.ts
 // ----------------------------------------------------------------------------
-// 这一行让 TypeScript 认识 Vite 提供的全局类型（如 import.meta.env），
-// 同时 vue-tsc 会据此为 .vue 文件提供类型支持。
-//
-// 【TS】整个文件只有一行「三斜线指令」，作用是「喂类型给 TS」，没有可运行的代码。
-// 【JS】纯 JS 项目不需要它：这个文件可以直接删掉（JS 不需要类型声明入口）。
+// 1) 第一行让 TS 认识 Vite 的全局类型（如 import.meta.env）。
+// 2) 下面给环境变量加上类型：这样 import.meta.env.VITE_XXX 才有代码提示、写错会报错。
 // ============================================================================
+
+interface ImportMetaEnv {
+  /** 应用标题（见 .env） */
+  readonly VITE_APP_TITLE: string
+  /** 后端接口基础路径（见 .env.development / .env.production） */
+  readonly VITE_API_BASE: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}

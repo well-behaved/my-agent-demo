@@ -75,7 +75,10 @@ $transition-base: 0.2s; /* 常规过渡（入场动画等）（【CSS】用到�
 /* 【SCSS】@mixin 带参数 $alpha（默认 0.75）。
    【CSS】把这两行复制到 .topnav / .chat-header 等使用处。 */
 @mixin frosted($alpha: 0.75) {
-  background: rgba(15, 17, 23, $alpha); /* $alpha 代入后是 rgba(...,0.75) */
+  background: rgba(
+    var(--frosted-rgb),
+    $alpha
+  ); /* var 提供 RGB 分量，rgba 再叠加透明度（亮/暗主题自动切换） */
   backdrop-filter: blur(8px);
 }
 

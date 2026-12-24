@@ -23,7 +23,8 @@ import ChatComposer from '../components/ChatComposer.vue' // 【TS】【JS】一
 
 // 从组合式函数里取出所有状态和方法。
 // 这些 ref 在模板中会自动解包（不用写 .value）。
-const { // 【TS】【JS】一样（解构，非 TS 专属语法）
+const {
+  // 【TS】【JS】一样（解构，非 TS 专属语法）
   messages, // 消息列表（ref 数组）
   input, // 输入框内容（ref 字符串）
   sending, // 是否正在发送/接收（ref 布尔）
@@ -43,7 +44,8 @@ const { // 【TS】【JS】一样（解构，非 TS 专属语法）
 const composerRef = ref<InstanceType<typeof ChatComposer> | null>(null)
 
 // 点击「推荐问题」时：把问题填进输入框，并在 DOM 更新后聚焦输入框。
-function applyTip(text: string) { // 【TS】`text: string` 标注参数；【JS】写成 `function applyTip(text) {`
+function applyTip(text: string) {
+  // 【TS】`text: string` 标注参数；【JS】写成 `function applyTip(text) {`
   input.value = text
   // nextTick：等 Vue 把 input 的新值渲染到 textarea 之后再聚焦，
   // 否则可能聚焦到旧内容上。
@@ -56,9 +58,17 @@ function handleConversationChange() {
   onConversationChange()
 }
 
+// 清空会话：先调用逻辑层，再用 Element Plus 的 ElMessage 弹一条成功提示。
+// ElMessage 由 unplugin-auto-import 自动引入，无需手写 import。
+async function handleClear() {
+  await clearChat()
+  ElMessage.success('已清空当前会话')
+}
+
 // 监听 sending 从 true → false（一轮对话结束），让输入框重新获得焦点，
 // 方便用户连续输入。prev && !now 保证只在「结束」这一刻触发，而不是开始。
-watch(sending, (now, prev) => { // 【TS】【JS】一样（参数类型由 TS 自动推断）
+watch(sending, (now, prev) => {
+  // 【TS】【JS】一样（参数类型由 TS 自动推断）
   if (prev && !now) nextTick(() => composerRef.value?.focus())
 })
 </script>
@@ -74,7 +84,7 @@ watch(sending, (now, prev) => { // 【TS】【JS】一样（参数类型由 TS �
       v-model:conversation-id="conversationId"
       :use-rag="useRag"
       @toggle-rag="toggleRag"
-      @clear="clearChat"
+      @clear="handleClear"
       @change="handleConversationChange"
     />
 

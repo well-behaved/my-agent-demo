@@ -2,25 +2,25 @@
   // ==========================================================================
   // TypeScript 编译配置 tsconfig.json
   // --------------------------------------------------------------------------
-  // 【小白必读】这个文件告诉 TypeScript「怎么检查代码、认哪些文件」。
-  // extends：继承官方 @vue/tsconfig 的推荐配置（已开好 Vue/Vite 需要的选项）。
-  // include：告诉 TS 要检查哪些文件（源码、.vue 组件、Vite 配置）。
-  //
-  // 【TS】这是 TS 专属的配置文件，只在开发时给编辑器/vue-tsc 做类型检查，不参与打包产物。
-  // 【JS】纯 JS 项目不需要它（可改用一个可选的 jsconfig.json，或直接删掉），
-  //       删掉后只是失去静态类型检查，代码照常运行。
+  // extends：继承 @vue/tsconfig 推荐配置；include：要检查哪些文件。
+  // 新增：@ 路径别名、自动导入生成的类型声明目录。
   // ==========================================================================
   "extends": "@vue/tsconfig/tsconfig.dom.json",
   "include": [
-    "src/**/*.ts", // 所有 TypeScript 源码
-    "src/**/*.d.ts", // 类型声明文件
+    "src/**/*.ts",
+    "src/**/*.d.ts",
     "src/**/*.tsx",
-    "src/**/*.vue", // Vue 单文件组件（<script lang="ts"> 部分）
-    "vite.config.ts", // 构建配置也纳入检查
-    "vitest.config.ts" // 测试配置也纳入检查
+    "src/**/*.vue",
+    "src/types/**/*.d.ts",
+    "vite.config.ts",
+    "vitest.config.ts"
   ],
   "compilerOptions": {
-    // 允许使用 Node 的全局类型（vite.config 里会用到 path 等）
-    "types": ["node"]
+    "types": ["node"],
+    // 路径别名：让 TS 也认识 @/xxx（与 vite.config.ts 的 resolve.alias 对应）
+    // TS 6 起 paths 相对 tsconfig 解析，无需 baseUrl
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   }
 }

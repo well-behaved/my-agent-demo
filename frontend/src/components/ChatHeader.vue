@@ -43,7 +43,8 @@ const emit = defineEmits<{
 // 输入框输入时：把最新文字通过 update:conversationId 同步给父组件。
 // 【TS 说明】e.target 类型是 EventTarget，需要断言成 HTMLInputElement 才能读 .value。
 // 【JS】去掉 `as HTMLInputElement`，直接写 `emit('update:conversationId', e.target.value)`。
-function onConversationInput(e: Event) { // 【TS】`e: Event` 标注事件类型；【JS】写成 `function onConversationInput(e) {`
+function onConversationInput(e: Event) {
+  // 【TS】`e: Event` 标注事件类型；【JS】写成 `function onConversationInput(e) {`
   emit('update:conversationId', (e.target as HTMLInputElement).value)
 }
 </script>
@@ -73,8 +74,18 @@ function onConversationInput(e: Event) { // 【TS】`e: Event` 标注事件类�
         >{{ useRag ? '📚 RAG 开启' : '📚 RAG 关闭' }}</span
       >
 
-      <!-- 清空：清空服务端记忆 + 界面消息 -->
-      <button class="btn" title="清空服务端记忆与界面" @click="emit('clear')">清空</button>
+      <!-- 清空：用 Element Plus 的 ElPopconfirm 二次确认，确认后再 emit('clear')。
+           ElPopconfirm / ElMessage 这类 Element Plus 组件/函数由 unplugin 自动导入，无需手写 import。 -->
+      <ElPopconfirm
+        title="确定清空服务端记忆与界面？"
+        confirm-button-text="清空"
+        cancel-button-text="取消"
+        @confirm="emit('clear')"
+      >
+        <template #reference>
+          <button class="btn" title="清空服务端记忆与界面">清空</button>
+        </template>
+      </ElPopconfirm>
     </div>
   </header>
 </template>

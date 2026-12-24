@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# pre-commit：提交前对「已暂存的前端文件」自动 lint + 格式化
+cd frontend || exit 1
+npx lint-staged

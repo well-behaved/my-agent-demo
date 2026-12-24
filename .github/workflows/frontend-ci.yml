@@ -1,0 +1,51 @@
+# ============================================================================
+# 前端 CI —— 在 GitHub 上自动跑「规范检查 + 类型检查 + 测试 + 构建」
+# ----------------------------------------------------------------------------
+# 触发：向 main 推送或提 PR 且改动了 frontend/ 下的文件时。
+# ============================================================================
+name: Frontend CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: Stylelint
+        run: npm run lint:style
+
+      - name: 类型检查
+        run: npm run type-check
+
+      - name: 单元测试 + 覆盖率
+        run: npm run test:coverage
+
+      - name: 构建
+        run: npm run build

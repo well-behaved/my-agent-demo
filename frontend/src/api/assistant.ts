@@ -20,8 +20,11 @@
 //   fetch(url, {...})：浏览器内置的「发网络请求」函数。
 // ============================================================================
 
-const STREAM_URL = '/api/assistant/stream' // 【TS】【JS】一样，普通常量
-const MEMORY_URL = '/api/memory' // 【TS】【JS】一样
+import { http } from './request' // 【TS】【JS】一样：引入统一请求层（axios 封装）
+
+// 接口地址从环境变量读取（.env.development / .env.production 里的 VITE_API_BASE）
+// 这样开发/生产/不同部署环境不用改代码。
+const STREAM_URL = `${import.meta.env.VITE_API_BASE}/assistant/stream`
 
 /** 流式对话的请求体。 */
 // 【TS】interface 定义「一个对象包含哪些字段」；【JS】没有 interface，整段删掉，靠下方注释/约定说明结构。
@@ -93,7 +96,8 @@ export async function streamAssistant(
   payload: AssistantPayload,
   { signal, onData }: StreamOptions = {}
 ): Promise<void> {
-  const resp = await fetch(STREAM_URL, { // 【TS】【JS】一样
+  const resp = await fetch(STREAM_URL, {
+    // 【TS】【JS】一样
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal, // 传入 AbortSignal，支持中途取消 【TS】【JS】一样
@@ -147,10 +151,7 @@ export async function clearConversation(
   conversationId: string,
   { timeout = 10000 }: ClearOptions = {}
 ): Promise<void> {
-  // AbortSignal.timeout 在现代浏览器 / Node 18+ 均可用；不支持时退化为无超时。
-  const signal =
-    typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
-      ? AbortSignal.timeout(timeout)
-      : undefined
-  await fetch(`${MEMORY_URL}/${encodeURIComponent(conversationId)}`, { method: 'DELETE', signal })
+  // 走统一请求层（axios）：baseURL 已由 request.ts 从 VITE_API_BASE 设置，这里只写路径。
+  // 超时交给 axios 的 timeout 配置（不再手写 AbortSignal.timeout）。
+  await http.delete(`/memory/${encodeURIComponent(conversationId)}`, { timeout })
 }

@@ -1,0 +1,7 @@
+#!/usr/bin/env sh
+# commit-msg：校验提交信息是否符合「约定式提交」（type(scope): 描述）
+# 说明：仓库根没有 package.json，需进入 frontend 才能解析 commitlint 配置与依赖；
+#       因此先把提交信息文件转成绝对路径，再进入 frontend 执行。
+edit="$(git rev-parse --show-toplevel)/$1"
+cd frontend || exit 1
+node_modules/.bin/commitlint --edit "$edit"
