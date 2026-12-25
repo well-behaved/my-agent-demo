@@ -4,3 +4,7 @@ coverage
 *.local
 .DS_Store
 npm-debug.log*
+
+# unplugin 自动生成的类型声明（不提交，npm install 时由 postinstall 自动生成）
+src/types/auto-imports.d.ts
+src/types/components.d.ts

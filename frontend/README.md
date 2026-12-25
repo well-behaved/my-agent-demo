@@ -38,7 +38,7 @@ frontend/
 └─ src/
    ├─ main.ts              # 创建应用、注册 Pinia/路由、挂载
    ├─ env.d.ts             # 环境变量类型声明
-   ├─ types/               # unplugin 自动生成的类型（auto-imports / components）
+   ├─ types/               # unplugin 自动生成的类型（auto-imports / components，不提交）
    ├─ App.vue              # 根组件：仅渲染 <RouterView/>
    ├─ assets/
    │  └─ styles/           # 全局样式分层（tokens/reset/base/utilities + _mixins + index）
@@ -134,6 +134,10 @@ npm run test:coverage # 单元测试 + 覆盖率报告（coverage/）
 ```
 
 建议在提交前 / CI 中依次执行 `lint` → `lint:style` → `type-check` → `test:coverage` → `build`。
+
+> 说明：`src/types/auto-imports.d.ts`、`components.d.ts` 是 unplugin 自动生成的类型声明，
+> **不提交仓库**（已在 `.gitignore` 忽略）。`npm install` 时由 `postinstall`（`vite build`）自动生成，
+> 因此 clone 后务必先 `npm install`，`type-check` 才能通过。
 
 ### Git 钩子（husky + lint-staged + commitlint）
 
